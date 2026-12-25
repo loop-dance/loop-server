@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// 노션에서 내보낸 Markdown을 저장소 문서로 옮기고(plan → convert), 저장소 문서를 검사한다(check).
+// 노션에 올릴 초안을 검사하고(draft), 노션에서 내보낸 Markdown을 저장소 문서로 옮기고(plan → convert), 저장소 문서를 검사한다(check).
+//   node docs.mjs draft <초안 폴더> [--long]
 //   node docs.mjs plan <내보낸 폴더> <계획.json> [docs]
 //   node docs.mjs convert <내보낸 폴더> <계획.json> [docs]
 //   node docs.mjs index [docs]
@@ -325,6 +326,47 @@ const blanks = () =>
     .filter((f) => /(adr|standard|learning-note)\.md$/.test(f))
     .flatMap((f) => read(f).match(/\{[^}\n]+\}/g) ?? []);
 
+const visible = (body) => prose(body).replace(/<!--[\s\S]*?-->/g, "");
+const section = (text, name) => text.split(/^##\s+/m).find((s) => s.split("\n")[0].trim() === name)?.split("\n").slice(1).join("\n");
+
+// 문서 하나가 양식을 지키는지 본다.
+function form(d, forms) {
+  const errors = [];
+  const bad = (why) => errors.push(why);
+  const plain = visible(d.body);
+  if ((plain.match(/^#\s/gm) ?? []).length !== 1) bad("맨 위 제목(#)은 하나만 둔다");
+  for (const h of REQUIRED[d.kind]) {
+    const part = section(outsideFence(d.body, undefined, () => "코드").replace(/<!--[\s\S]*?-->/g, ""), h);
+    if (part === undefined) bad(`'## ${h}'가 없다`);
+    else if (!part.trim()) bad(`'## ${h}'가 비어 있다`);
+  }
+  const blank = forms.find((f) => plain.includes(f));
+  if (blank) bad(`채우지 않은 빈칸 ${blank}이 있다`);
+  for (const rows of tables(plain)) {
+    const broken = rows.length < 2 ? rows[0] : rows.find((row) => cells(row).length !== cells(rows[0]).length);
+    if (broken) bad(`표의 칸 수가 맞지 않는다: ${broken.slice(0, 60)}`);
+  }
+  const decision = section(plain, "결정") ?? "";
+  if (d.kind === "표준") {
+    const rows = tables(decision).flatMap((t) => t.slice(2).map(cells));
+    if (!rows.length) bad("'결정' 표에 정한 내용이 없다");
+    for (const row of rows) if (row.some((c) => !c)) bad(`'결정' 표에 빈 칸이 있다: ${row.join(" | ").slice(0, 60)}`);
+    if (noCode(decision + (section(plain, "규칙") ?? "")).includes("(예시)")) bad("'결정'과 '규칙'에 (예시)가 있다. 정한 값이면 표시를 떼고, 아니면 뺀다");
+  }
+  // 여러 선택을 묶은 ADR은 질문(###)마다 비교표가 있다.
+  const [whole, ...each] = (section(plain, "후보 비교") ?? "").split(/^###\s+/m);
+  for (const part of d.kind === "ADR" ? (each.length ? each : [whole]) : [])
+    if (!tables(part).some((t) => t.length > 3)) bad(`'후보 비교'에 후보가 둘 이상 있는 표가 없다${each.length ? `: ${part.split("\n")[0]}` : ""}`);
+  const settled = d.kind === "학습" ? [] : ["결정", d.kind === "ADR" ? "후보 비교" : "규칙"];
+  if (settled.some((h) => noCode(section(plain, h) ?? "").includes("(제안)"))) bad("확정한 문서에 (제안) 표시가 남았다. 결정과 후보 표시를 확정한 말로 고친다");
+  if (d.kind === "학습" && !plain.replace(/^#\s.*$/m, "").split(/^##\s/m)[0].trim()) bad("첫 문단에 요약이 없다");
+  if (d.kind !== "학습") {
+    const { date = "" } = d.meta;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || new Date(`${date}T00:00:00Z`).toJSON()?.slice(0, 10) !== date) bad(`date는 YYYY-MM-DD로 쓴다 ("${date}")`);
+  }
+  return errors;
+}
+
 function inspect(docs) {
   const errors = [];
   const unused = [];
@@ -343,38 +385,8 @@ function inspect(docs) {
       if (numbers.has(n)) bad(`ADR 번호 ${n}을 ${numbers.get(n)}와 함께 쓴다`);
       numbers.set(n, d.file);
     }
-    const plain = prose(d.body).replace(/<!--[\s\S]*?-->/g, "");
-    const section = (name, text = plain) => text.split(/^##\s+/m).find((s) => s.split("\n")[0].trim() === name)?.split("\n").slice(1).join("\n");
-    if ((plain.match(/^#\s/gm) ?? []).length !== 1) bad("맨 위 제목(#)은 하나만 둔다");
-    for (const h of REQUIRED[d.kind]) {
-      const part = section(h, outsideFence(d.body, undefined, () => "코드").replace(/<!--[\s\S]*?-->/g, ""));
-      if (part === undefined) bad(`'## ${h}'가 없다`);
-      else if (!part.trim()) bad(`'## ${h}'가 비어 있다`);
-    }
-    const blank = forms.find((f) => plain.includes(f));
-    if (blank) bad(`채우지 않은 빈칸 ${blank}이 있다`);
-    for (const rows of tables(plain)) {
-      const broken = rows.length < 2 ? rows[0] : rows.find((row) => cells(row).length !== cells(rows[0]).length);
-      if (broken) bad(`표의 칸 수가 맞지 않는다: ${broken.slice(0, 60)}`);
-    }
-    const decision = section("결정") ?? "";
-    if (d.kind === "표준") {
-      const rows = tables(decision).flatMap((t) => t.slice(2).map(cells));
-      if (!rows.length) bad("'결정' 표에 정한 내용이 없다");
-      for (const row of rows) if (row.some((c) => !c)) bad(`'결정' 표에 빈 칸이 있다: ${row.join(" | ").slice(0, 60)}`);
-      if (noCode(decision + (section("규칙") ?? "")).includes("(예시)")) bad("'결정'과 '규칙'에 (예시)가 있다. 정한 값이면 표시를 떼고, 아니면 뺀다");
-    }
-    // 여러 선택을 묶은 ADR은 질문(###)마다 비교표가 있다.
-    const [whole, ...each] = (section("후보 비교") ?? "").split(/^###\s+/m);
-    for (const part of d.kind === "ADR" ? (each.length ? each : [whole]) : [])
-      if (!tables(part).some((t) => t.length > 3)) bad(`'후보 비교'에 후보가 둘 이상 있는 표가 없다${each.length ? `: ${part.split("\n")[0]}` : ""}`);
-    const settled = d.kind === "학습" ? [] : ["결정", d.kind === "ADR" ? "후보 비교" : "규칙"];
-    if (settled.some((h) => noCode(section(h) ?? "").includes("(제안)"))) bad("확정한 문서에 (제안) 표시가 남았다. 결정과 후보 표시를 확정한 말로 고친다");
-    if (d.kind === "학습" && !plain.replace(/^#\s.*$/m, "").split(/^##\s/m)[0].trim()) bad("첫 문단에 요약이 없다");
-    if (d.kind !== "학습") {
-      const { date = "" } = d.meta;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || new Date(`${date}T00:00:00Z`).toJSON()?.slice(0, 10) !== date) bad(`date는 YYYY-MM-DD로 쓴다 ("${date}")`);
-    }
+    const plain = visible(d.body);
+    form(d, forms).forEach(bad);
     const links = (text) => [...[...noCode(text).matchAll(LINK)].map((m) => m[3] ?? m[4]), ...[...text.matchAll(REF)].map((m) => m[1])].filter((url) => !/^[a-z][a-z0-9+.-]*:/i.test(url));
     const fileOf = (url) => (url.startsWith("#") ? path.resolve(d.file) : path.resolve(path.dirname(d.file), decode(url.split("#")[0])));
     for (const url of links(plain)) {
@@ -383,7 +395,7 @@ function inspect(docs) {
       else if (hash && file.endsWith(".md") && !anchors(frontMatter(read(file)).body).includes(decode(hash))) bad(`없는 제목을 가리키는 링크 ${url}`);
     }
     if (d.kind === "표준")
-      for (const url of links(decision)) {
+      for (const url of links(section(plain, "결정") ?? "")) {
         const adr = byFile.get(fileOf(url));
         if (adr?.kind === "ADR") adr.used = true;
       }
@@ -401,10 +413,70 @@ function check(docs) {
   console.log(`문서 ${count}개 검사 통과`);
 }
 
+// 노션에 올리기 전의 초안. 파일 이름으로 종류를 알고, 날짜는 본문 첫 줄에 있다.
+function draft(dir, long) {
+  const files = walk(dir).filter((f) => f.endsWith(".md"));
+  if (!files.length) throw new Error(`${dir}에 초안이 없다.`);
+  const errors = files.flatMap((file) => {
+    const name = path.basename(file);
+    const kind = name === "standard.md" ? "표준" : name.startsWith("adr-") ? "ADR" : name.startsWith("note-") ? "학습" : null;
+    if (!kind) return [`${name}: 이름을 standard.md, adr-{영문-제목}.md, note-{영문-제목}.md 가운데 하나로 짓는다`];
+    const text = read(file).trim();
+    const { date } = headLine(text.replace(/^#\s.*\n+/, ""));
+    const plain = visible(text);
+    const compared = tables(section(plain, "후보 비교") ?? "").map((t) => cells(t[0]).join(" | "));
+    const links = [...noCode(plain).matchAll(LINK)].map((m) => m[3] ?? m[4]).filter((url) => !/^([a-z][a-z0-9+.-]*:|#)/i.test(url));
+    const now = tables(section(plain, "아직 정하지 않은 것") ?? "").flat().map(cells).filter((c) => /^`?지금`?($|[^가-힣])/.test(c.at(-1)));
+    return [
+      ...form({ kind, meta: { date }, body: text }, blanks()),
+      ...(/^상태:/m.test(plain) ? ["'상태:' 줄이 있다. 상태는 노션 속성에만 넣는다"] : []),
+      ...now.map(([item]) => `'지금' 정할 것이 남았다. 사용자에게 묻고, 고르지 못하면 무엇을 알면 고를 수 있는지 적는다: ${item}`),
+      ...compared.filter((head) => head !== "후보 | 장점 | 단점").map((head) => `'후보 비교' 표의 칸을 '후보 | 장점 | 단점'으로 맞춘다: ${head}`),
+      ...links.filter((url) => !fs.existsSync(path.resolve(path.dirname(file), decode(url.split("#")[0])))).map((url) => `열리지 않는 링크 ${url}`),
+    ].map((why) => `${name}: ${why}`);
+  });
+  if (errors.length) fail([`문제 ${errors.length}개`, ...errors.map((e) => `- ${e}`)]);
+  // 표준이 한 화면을 넘으면 계획을 보여주기 전에 한 번 줄이게 한다.
+  const rows = files.filter((f) => path.basename(f) === "standard.md").flatMap((f) => tables(section(visible(read(f)), "결정"))).flatMap((t) => t.slice(2)).length;
+  if (rows > 12 && !long)
+    return console.log(`초안 ${files.length}개 검사 통과. 표준의 '결정'이 ${rows}줄이라 한눈에 보기 어렵다. 같은 때 하고 이유도 같은 일은 한 줄로 합치고, 사용자가 고르거나 동의하지 않았는데 없어도 일할 수 있는 줄은 뺀다. 사용자가 고른 내용은 빼지 않는다. 줄인 뒤 --long을 붙여 다시 돌리면 계획이 나온다. 있던 문서를 일부만 고칠 때는 줄이지 않고 바로 --long을 붙인다.`);
+  console.log(`초안 ${files.length}개 검사 통과. 아래 계획에서 {}만 채워 보여준다.\n\n${planOf(files)}`);
+}
+
+// 이름으로 절을 뺀다. 코드 블록 안의 '## '은 제목이 아니다.
+const HEAD = "\0";
+const without = (body, names) =>
+  outsideFence(body, (t) => t.replace(/^##(?=\s)/gm, `${HEAD}##`))
+    .split(HEAD)
+    .filter((part) => !names.includes(part.split("\n")[0].replace(/^##\s+/, "").trim()))
+    .join("")
+    .trim();
+
+// 승인받을 계획. 사용자가 본 글과 올라가는 글이 달라지지 않게 초안에서 그대로 뽑는다.
+function planOf(files) {
+  const docs = files
+    .map((file) => {
+      const [title, ...rest] = read(file).trim().split("\n");
+      const kind = { s: "개발 표준", a: "ADR", n: "Learning Note" }[path.basename(file)[0]];
+      const body = outsideFence(rest.join("\n").trim(), (t) => t.replace(CODE_OR_LINK, (all, image, label, angled, plain) => (label === undefined || image || /^([a-z][a-z0-9+.-]*:|#)/i.test(angled ?? plain) ? all : label)));
+      return { kind, title: title.replace(/^#\s+/, ""), body: kind === "ADR" ? without(body, ["배경", "참고"]) : body };
+    })
+    .sort((a, b) => (b.kind === "개발 표준") - (a.kind === "개발 표준"));
+  return [
+    "| 문서 | 처리 | 상태 |\n| --- | --- | --- |",
+    ...docs.map((d) => `| ${d.kind} · ${d.title} | {새로 만들기 등}${d.kind === "개발 표준" ? "{카테고리}" : ""} | ${d.kind === "Learning Note" ? "-" : "`결정 중`"} |`),
+    "\n**제가 채운 것:** {사용자가 고르거나 동의한 적 없는 값. 없으면 이 줄을 뺀다}",
+    ...docs.map((d) => `\n# ${d.kind} · ${d.title}\n\n${d.body}`),
+    ...(docs.some((d) => d.kind === "ADR") ? ["\nADR에는 논의한 배경과 참고 링크도 함께 올라갑니다."] : []),
+    "\n이대로 올릴까요?",
+  ].join("\n");
+}
+
 const [command, ...args] = process.argv.slice(2);
 process.on("uncaughtException", (e) => fail(e.message));
 if (command === "plan" && args.length >= 2) plan(args[0], args[1], args[2] ?? "docs");
 else if (command === "convert" && args.length >= 2) convert(args[0], args[1], args[2] ?? "docs");
+else if (command === "draft" && (args.length === 1 || args[1] === "--long")) draft(args[0], args.length > 1);
 else if (command === "index") writeIndex(args[0] ?? "docs");
 else if (command === "check") check(args[0] ?? "docs");
-else fail("사용법: docs.mjs plan|convert <내보낸 폴더> <계획.json> [docs] · docs.mjs index|check [docs]");
+else fail("사용법: docs.mjs draft <초안 폴더> [--long] · docs.mjs plan|convert <내보낸 폴더> <계획.json> [docs] · docs.mjs index|check [docs]");

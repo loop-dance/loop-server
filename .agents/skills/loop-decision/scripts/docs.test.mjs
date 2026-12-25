@@ -358,3 +358,48 @@ test("새 ADR로 바꾸고 이전 ADR 파일을 지워도 번호가 겹치지 �
   const { rows } = t.plan("plan.json", { draft: "use-c" });
   assert.equal(rows.find((x) => x.id === ID.draft).number, 3);
 });
+
+const DRAFT = {
+  "standard.md": "# 이미지 저장\n\n날짜: 2026-12-24\n\n이미지 저장에 적용한다.\n\n## 결정\n\n| 항목 | 결정 | 이유 |\n| --- | --- | --- |\n| 저장소 | 가 | [가를 쓴다](adr-use-a.md) |\n",
+  "adr-use-a.md": `# 가를 쓴다\n\n날짜: 2026-12-24\n\n${ADR()}`,
+};
+function draft(change = {}, ...flags) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "docs-draft-"));
+  for (const [name, text] of Object.entries({ ...DRAFT, ...change })) if (text) fs.writeFileSync(path.join(dir, name), text);
+  const r = spawnSync(process.execPath, [SCRIPT, "draft", dir, ...flags], { encoding: "utf8" });
+  fs.rmSync(dir, { recursive: true });
+  return r;
+}
+
+test("노션에 올리기 전의 초안을 검사한다", () => {
+  const ok = draft();
+  assert.equal(ok.status, 0, ok.stderr);
+  // 계획에는 올릴 글이 그대로 있고, 상태는 `결정 중`이다.
+  for (const shown of ["| ADR · 가를 쓴다 | {새로 만들기 등} | `결정 중` |", "| 저장소 | 가 | 가를 쓴다 |", ...DRAFT["adr-use-a.md"].match(/## 후보 비교[\s\S]*?(?=\n## 참고|$)/)[0].trim().split("\n")]) assert.ok(ok.stdout.includes(shown), shown);
+  assert.ok(!ok.stdout.includes("## 배경"));
+  // 코드 안의 링크 모양과 '## '은 건드리지 않는다.
+  const code = "````md\n## 배경\n```\n[제목](주소)\n```\n````";
+  const tricky = draft({ "adr-use-a.md": DRAFT["adr-use-a.md"].replace("## 트레이드오프\n", () => `## 트레이드오프\n\n${code}\n\n\`^[a-z](-[a-z]+)*$\`\n`), "note-why.md": "# 왜 다를까\n\n요약이다.\n\n## 동작 원리\n\n글\n\n## 참고\n\n- 글\n" });
+  assert.equal(tricky.status, 0, tricky.stderr);
+  for (const shown of [code, "`^[a-z](-[a-z]+)*$`", "## 다시 볼 때", "| Learning Note · 왜 다를까 | {새로 만들기 등} | - |"]) assert.ok(tricky.stdout.includes(shown), shown);
+  const rows = (n) => ({ "standard.md": DRAFT["standard.md"] + "| 항목 | 값 | 이유 |\n".repeat(n - 1) });
+  assert.ok(draft(rows(12)).stdout.includes("이대로 올릴까요?"));
+  assert.ok(!draft(rows(13)).stdout.includes("이대로 올릴까요?"));
+  assert.ok(draft(rows(13), "--long").stdout.includes("이대로 올릴까요?"));
+  const adr = DRAFT["adr-use-a.md"];
+  for (const [change, why] of [
+    [{ "adr-use-a.md": adr.replace(/## 트레이드오프[\s\S]*?(?=## 다시)/, "") }, "'## 트레이드오프'가 없다"],
+    [{ "adr-use-a.md": adr.replace("| 나 | 싸다 | 느리다 |\n", "") }, "후보가 둘 이상 있는 표가 없다"],
+    [{ "adr-use-a.md": adr.replace("날짜: 2026-12-24", "") }, "YYYY-MM-DD"],
+    [{ "adr-use-a.md": null }, "열리지 않는 링크 adr-use-a.md"],
+    [{ "use-a.md": adr }, "이름을"],
+    [{ "adr-use-a.md": adr.replace("2026-12-24", "2026-12-24\n상태: 결정 중") }, "'상태:' 줄이 있다"],
+    [{ "adr-use-a.md": adr.replace("| 후보 | 장점 | 단점 |", "| 후보 | 장점 | 판단 |") }, "후보 | 장점 | 판단"],
+    [{ "standard.md": DRAFT["standard.md"].replace("## 결정", "## 결정한 것") }, "'## 결정'가 없다"],
+    [{ "standard.md": `${DRAFT["standard.md"]}\n## 아직 정하지 않은 것\n\n| 항목 | 정할 때 |\n| --- | --- |\n| 보관 기간 | 지금 |\n| 요금 | 배포할 때 |\n` }, "고를 수 있는지 적는다: 보관 기간"],
+  ]) {
+    const r = draft(change);
+    assert.equal(r.status, 1);
+    assert.ok(r.stderr.includes(why), `${why}\n${r.stderr}`);
+  }
+});
