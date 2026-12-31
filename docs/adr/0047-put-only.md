@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f422435118181bbd8ecb30e5f6cb4
 ---
 
 # 수정은 PUT으로 전체 값을 보낸다

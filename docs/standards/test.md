@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/445f42243511811a85d8ebe77de0fc06
 ---
 
 # 테스트와 자동 검사

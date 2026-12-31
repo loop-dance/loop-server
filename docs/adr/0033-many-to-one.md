@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181cdb470ddfa176d4d24
 ---
 
 # 연관관계는 @ManyToOne 단방향만 쓴다

@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f4224351181a694aad83e030b0031
 ---
 
 # 동적 조회 조건은 QueryDSL로 작성한다

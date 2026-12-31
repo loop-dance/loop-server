@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181939d22d1bda1cd6de2
 ---
 
 # 데이터는 PostgreSQL 하나에만 저장한다

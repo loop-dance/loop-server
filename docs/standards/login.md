@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f4224351181a9ad1bdd2df9a54bdb
 ---
 
 # 로그인

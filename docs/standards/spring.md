@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f4224351181ae8b10ebc87991f91a
 ---
 
 # Spring 코드 작성

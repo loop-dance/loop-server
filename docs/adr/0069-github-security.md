@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181f5891cfc645fd2e940
 ---
 
 # Action은 잠그고, 취약점 검사는 GitHub 기본 설정으로 켠다

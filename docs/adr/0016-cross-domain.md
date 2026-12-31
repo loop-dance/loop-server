@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181d1aed2d62abb613104
 ---
 
 # 다른 도메인은 조회만 직접 하고 변경은 맡긴다

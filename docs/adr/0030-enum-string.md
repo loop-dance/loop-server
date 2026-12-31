@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181429650c77430bdb542
 ---
 
 # 정해진 종류는 enum을 문자열로 저장한다

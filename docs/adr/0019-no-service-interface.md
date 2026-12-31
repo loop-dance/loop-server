@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181f8ac0bd011e8b4eea3
 ---
 
 # Service에 인터페이스를 만들지 않는다

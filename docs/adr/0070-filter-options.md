@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/446f4224351181e5a545cab32c757cbb
 ---
 
 # 검색 조건에는 시작하지 않은 수업이 있는 항목만 보여 준다

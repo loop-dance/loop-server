@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f422435118130b59cd94f239e8827
 ---
 
 # 설정값은 @ConfigurationProperties로 받는다

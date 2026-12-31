@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f422435118128853bd0878ceb9fa7
 ---
 
 # 수업 종료 여부는 저장하지 않고 계산한다

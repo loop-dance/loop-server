@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/446f4224351181a7b8c0ddec56c28267
 ---
 
 # 이미지는 서버가 받아 S3에 올리고 CloudFront로 보여 준다

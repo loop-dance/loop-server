@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181cebc92fbece412faf0
 ---
 
 # 요청마다 로그 한 줄을 JSON으로 남긴다

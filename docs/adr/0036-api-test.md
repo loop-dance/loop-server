@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181a1b392f72ed1332fb9
 ---
 
 # 테스트는 API 테스트를 중심으로 작성한다

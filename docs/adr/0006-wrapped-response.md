@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f4224351181a59602c15e5ca977f8
 ---
 
 # 응답은 status와 data로 감싼다

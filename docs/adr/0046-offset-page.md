@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181a6936ddaeb915966f1
 ---
 
 # 목록은 페이지 번호로 나눠 조회한다

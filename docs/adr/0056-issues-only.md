@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/446f4224351181ffb3bdfc201625503f
 ---
 
 # 작업은 GitHub 이슈로만 관리한다

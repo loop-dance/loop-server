@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f422435118138b756c8433fdeb5e6
 ---
 
 # 시각은 모두 한국 시각으로 저장한다

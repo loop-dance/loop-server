@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181b4b5f5f4f329bb68af
 ---
 
 # `@Nullable`인 값을 확인하지 않으면 NullAway로 컴파일을 막는다

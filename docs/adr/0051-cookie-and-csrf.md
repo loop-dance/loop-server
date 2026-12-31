@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181f5b81bc10d2862ac9e
 ---
 
 # 로그인 정보는 HttpOnly 쿠키로 주고받는다

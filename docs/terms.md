@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 ---
 
 # 용어표

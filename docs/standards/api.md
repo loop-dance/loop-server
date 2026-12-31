@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/445f4224351181f09ebee0d6906b2bb4
 ---
 
 # API 응답 형식

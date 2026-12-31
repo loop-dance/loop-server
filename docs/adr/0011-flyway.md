@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/445f4224351181cf9997e33e81d4433e
 ---
 
 # 테이블 변경은 Flyway의 SQL 파일로 관리한다

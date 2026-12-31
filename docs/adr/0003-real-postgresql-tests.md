@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f4224351181c79244c2bb23974a80
 ---
 
 # 테스트는 실제 PostgreSQL로 실행한다

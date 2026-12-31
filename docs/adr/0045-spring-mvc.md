@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181fb8dadc87dae6d1083
 ---
 
 # 요청 처리는 Spring MVC로 한다

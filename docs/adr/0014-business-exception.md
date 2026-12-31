@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181e1901ef2af50a39a3c
 ---
 
 # 예외 클래스는 하나만 두고 오류 코드로 나눈다

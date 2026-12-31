@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f42243511811ba00ec8a9a2fb2f94
 ---
 
 # 형식은 DTO, 업무 조건은 엔티티와 Service에서 검증한다

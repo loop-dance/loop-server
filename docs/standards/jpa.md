@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/445f4224351181ebb635c6eb2323b5b6
 ---
 
 # 엔티티와 조회

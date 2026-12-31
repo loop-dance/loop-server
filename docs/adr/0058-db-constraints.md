@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f422435118180ad52ebe70af6f5a0
 ---
 
 # 제약은 DB에도 만든다

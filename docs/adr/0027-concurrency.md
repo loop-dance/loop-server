@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181578e89ea8c98f33ebd
 ---
 
 # 동시에 수정하면 나중에 저장한 쪽을 거절한다

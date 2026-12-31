@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f42243511818295e7ebe9bf1a06ee
 ---
 
 # 이름 검색은 LIKE로 한다

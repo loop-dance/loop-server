@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181a295f1f50debcacd64
 ---
 
 # 권한은 URL로 나누고 소유자는 조회 조건으로 확인한다

@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f42243511812587b2eb936bcf7200
 ---
 
 # 로그 작성과 문제 찾기

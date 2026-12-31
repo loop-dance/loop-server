@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181b8acf2f701ed075464
 ---
 
 # 요청과 응답은 엔티티 대신 record로 주고받는다

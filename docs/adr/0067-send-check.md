@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/446f4224351181918a78c36a3e8829a1
 ---
 
 # 실제 발송은 dev에서 팀원에게만 보내 확인한다

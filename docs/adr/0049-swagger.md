@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f422435118176a9bddddeaba92bbc
 ---
 
 # Swagger는 코드에서 자동으로 만든다

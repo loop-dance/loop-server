@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/446f42243511810f9c1aeee901168e72
 ---
 
 # 수업은 `/admin` API로만 입력하고 관리자 페이지는 나중에 만든다

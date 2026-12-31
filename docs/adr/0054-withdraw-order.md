@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181a4a5d6f83779b396d7
 ---
 
 # 탈퇴하면 카카오 연결부터 해제한다

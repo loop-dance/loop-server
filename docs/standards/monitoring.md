@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/445f4224351181e1ab3de3fce2250f0b
 ---
 
 # 모니터링과 장애 대응

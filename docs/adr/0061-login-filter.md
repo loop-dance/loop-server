@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181ee86dac630f595c474
 ---
 
 # 쿠키의 JWT는 직접 만든 필터로 확인한다

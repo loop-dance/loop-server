@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181e2bd84ef473804dc98
 ---
 
 # 의존성은 생성자로 주입받는다

@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f4224351181ca952bd6d4e8497d8e
 ---
 
 # 도메인별 패키지 안에서 계층을 나눈다

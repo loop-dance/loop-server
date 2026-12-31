@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f422435118106a39ffdcc18d40c0b
 ---
 
 # 기본 키는 DB가 만드는 숫자로 한다

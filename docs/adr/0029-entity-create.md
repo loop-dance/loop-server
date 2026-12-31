@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f422435118134a3dbff7528369d94
 ---
 
 # 엔티티는 create로 만들고 setter를 두지 않는다

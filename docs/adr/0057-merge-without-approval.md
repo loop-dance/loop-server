@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/446f4224351181afb993fd4579a49d26
 ---
 
 # PR은 승인 없이 검사만 통과하면 합친다

@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f42243511815b88b2e18b17c377a8
 ---
 
 # 테스트 이름은 한글 메서드로 쓴다

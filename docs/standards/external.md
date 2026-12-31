@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/445f422435118172b23fccef748aef1b
 ---
 
 # 외부 API와 후속 작업

@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181fd958cd54e0ae87f17
 ---
 
 # 알림톡은 1/15 공개 뒤에 붙이자고 제안한다

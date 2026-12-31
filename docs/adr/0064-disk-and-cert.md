@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/446f4224351181cda1d7fb3b8a34b409
 ---
 
 # 디스크는 CloudWatch Agent로, 인증서는 GitHub Actions로 확인한다

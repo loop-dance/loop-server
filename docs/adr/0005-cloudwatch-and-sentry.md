@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/445f4224351181d2af11f49cd9113971
 ---
 
 # CloudWatch와 Sentry로 장애를 감지한다

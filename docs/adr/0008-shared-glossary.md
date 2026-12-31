@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f4224351181ec8e7be785ca508745
 ---
 
 # 업무 용어는 용어표의 영문 이름으로 통일한다

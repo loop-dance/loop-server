@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181beb709e1d7032db542
 ---
 
 # 오류는 상태 코드와 code로 구분한다

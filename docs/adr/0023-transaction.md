@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181c494ddf8859ad88e86
 ---
 
 # Service 클래스에 @Transactional을 붙인다

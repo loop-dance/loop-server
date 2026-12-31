@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f4224351181a69bc1df97f640df11
 ---
 
 # 네이밍 규칙

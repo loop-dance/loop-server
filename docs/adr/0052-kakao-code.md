@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f42243511819e9061edf5fc3d8070
 ---
 
 # 카카오 인가 코드는 웹이 받아 서버로 보낸다

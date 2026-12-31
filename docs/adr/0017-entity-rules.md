@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181bea9c0cefc1c9ce90f
 ---
 
 # 업무 규칙은 엔티티에 둔다

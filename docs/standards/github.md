@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/441f42243511813e8162cf18f8ce8bdb
 ---
 
 # GitHub 협업

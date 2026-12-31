@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f422435118156affedbb6afa2f407
 ---
 
 # 요청의 문자열은 공통 코드가 먼저 다듬는다

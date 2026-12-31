@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f422435118104929bce5489fdc2fa
 ---
 
 # 시도한 기록을 먼저 저장하고 한 번만 재시도한다

@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f42243511819f981bf8eacd405a39
 ---
 
 # 자동 검사 도구

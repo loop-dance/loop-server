@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f4224351181af9da0da9321332394
 ---
 
 # 후속 작업은 DB에 저장하고 Job이 처리한다

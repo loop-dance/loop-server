@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181138d7ec167d8a7210a
 ---
 
 # Lombok은 네 가지만 쓴다

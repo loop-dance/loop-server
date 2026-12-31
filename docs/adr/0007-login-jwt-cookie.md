@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f4224351181beb819cf18bfe96138
 ---
 
 # 로그인은 JWT 쿠키 하나로 유지한다

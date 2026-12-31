@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f422435118177b603ee715a37ea5a
 ---
 
 # 값이 없을 수 있으면 @Nullable로 표시한다

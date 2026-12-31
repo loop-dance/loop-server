@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/446f4224351181e3b22fee88f2425fff
 ---
 
 # 공개하기 전에는 부하 테스트를 하지 않는다

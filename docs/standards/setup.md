@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/445f422435118173811ed73729b9b37c
 ---
 
 # Spring 프로젝트 설정

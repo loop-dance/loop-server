@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f4224351181eb93fec199696ecde8
 ---
 
 # 테스트 도구는 Spring Boot 기본 도구를 사용한다

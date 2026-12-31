@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/445f42243511814cbea2ffee24adcb14
 ---
 
 # Java 25와 Spring Boot 4.2를 사용한다

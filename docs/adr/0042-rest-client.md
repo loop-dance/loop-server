@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f42243511810193c2d584c81138c9
 ---
 
 # 외부 API는 RestClient로 호출하고 재시도하지 않는다

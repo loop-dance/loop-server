@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f4224351181ae8be7d7b8d79fc6eb
 ---
 
 # 연관 데이터는 Service 안에서 모두 조회한다

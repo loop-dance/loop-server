@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f42243511818dbed4c24d2250cc9f
 ---
 
 # 포맷은 Spotless, 실수는 Error Prone으로 검사한다

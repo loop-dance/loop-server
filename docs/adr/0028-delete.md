@@ -1,5 +1,6 @@
 ---
 date: 2026-12-31
+notion: https://app.notion.com/p/446f422435118111a6f5fbfa62048eec
 ---
 
 # 수업만 삭제 표시를 남기고 나머지는 실제로 지운다

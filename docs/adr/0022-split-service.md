@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+notion: https://app.notion.com/p/446f422435118142bed5f41697972bd1
 ---
 
 # Service는 하는 일이 다를 때 나눈다
