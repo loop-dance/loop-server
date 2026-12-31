@@ -9,7 +9,7 @@ notion: https://app.notion.com/p/445f4224351181ae8b10ebc87991f91a
 
 ## 견본
 
-만들려는 것과 비슷한 코드를 먼저 열어 보고 시작한다. 견본 코드는 모두 [기본 프로젝트](setup.md)에 있다.
+만들려는 것과 비슷한 코드를 먼저 열어 보고 시작한다. ERD를 다시 정하는 동안 견본 코드를 `develop`에서 뺐으므로 [빼기 전 커밋 `37fbccb`](https://github.com/loop-dance/loop-server/tree/37fbccb6568545a11e6226336ebbdf126ea582d1)에서 연다. 다른 표준 문서가 가리키는 견본, 공통 코드, `ArchitectureTest` 같은 검사도 모두 그 커밋에 있다. 테이블과 컬럼은 옛 설계이므로 코드의 모양만 따른다.
 
 | 만들 것 | 견본 |
 | --- | --- |
