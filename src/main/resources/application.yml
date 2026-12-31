@@ -33,7 +33,6 @@ logging:
   structured:
     format.console: logstash
     json:
-      stacktrace.printer: org.sopt.loop.global.logging.SafeStackTracePrinter
       add.version: ${APP_VERSION:} # 배포한 커밋 번호
   # 글 로그(local, test)에만 쓰인다. 예외는 라이브러리 줄을, SQL은 긴 컬럼 목록을 접는다
   pattern.console: "%d{HH:mm:ss.SSS} %clr(%-5p) %clr([%.-8X{requestId:-}]){faint} %clr(%logger{0}){cyan} %replace(%m){'^select .{60,}? from ', 'select … from '} %kvp{NONE}%n%wEx{full,org.springframework,org.apache,org.hibernate,org.junit,org.gradle,jakarta,java.base,jdk.,org.postgresql,com.zaxxer,io.sentry}"
@@ -48,7 +47,3 @@ springdoc:
   swagger-ui.enabled: false
   default-produces-media-type: application/json
   model-converters.java-nullable-property-customizer.enabled: true
-loop:
-  login: { secret: "${LOGIN_SECRET:}", secure-cookie: true }
-  kakao: { client-id: "${KAKAO_CLIENT_ID:}", client-secret: "${KAKAO_CLIENT_SECRET:}", admin-key: "${KAKAO_ADMIN_KEY:}" }
-  web.origins: ${WEB_ORIGINS:}

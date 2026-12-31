@@ -1,7 +1,6 @@
 package org.sopt.loop;
 
 import java.util.TimeZone;
-import org.sopt.loop.global.config.ClockConfig;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
@@ -13,7 +12,7 @@ import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoCon
 public class LoopApplication {
     public static void main(String[] args) {
         // DB 접속이 JVM의 시간대를 따른다. 서버가 UTC여도 SQL의 now()가 한국 시각이 되게 한다
-        TimeZone.setDefault(TimeZone.getTimeZone(ClockConfig.SEOUL));
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Seoul"));
         SpringApplication.run(LoopApplication.class, args);
     }
 }

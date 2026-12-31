@@ -14,7 +14,3 @@ logging:
 # 셋 다 있어야 PC에 SENTRY_DSN이 있어도 보내지 않는다. 로그 쪽(logging)은 앱 쪽이 꺼지면 SENTRY_DSN을 읽어 스스로 켜진다
 sentry: { dsn: "", enabled: false, logging.enabled: false }
 springdoc: { api-docs.enabled: true, swagger-ui.enabled: true }
-loop:
-  login: { secret: local-only-secret-local-only-secret, secure-cookie: false, local-login: true } # http라 끈다. Safari는 켜면 쿠키를 저장하지 않는다
-  kakao: { client-id: "${KAKAO_CLIENT_ID:none}", client-secret: "${KAKAO_CLIENT_SECRET:none}", admin-key: "${KAKAO_ADMIN_KEY:none}" }
-  web.origins: http://localhost:3000
