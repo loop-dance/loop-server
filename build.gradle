@@ -1,0 +1,121 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.1'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'com.diffplug.spotless' version '8.12.0'
+    id 'net.ltgt.errorprone' version '5.2.0'
+}
+
+group = 'org.sopt'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+        vendor = JvmVendorSpec.ADOPTIUM
+    }
+}
+
+repositories { mavenCentral() }
+
+configurations.configureEach {
+    resolutionStrategy.failOnDynamicVersions() // 3.+ 같은 버전을 막는다
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.security:spring-security-oauth2-jose' // JWT를 만들고 읽는다
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-restclient'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-flyway'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+    implementation 'org.jspecify:jspecify'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1'
+    implementation 'io.github.openfeign.querydsl:querydsl-jpa:7.9'
+    implementation 'io.sentry:sentry-spring-boot-4-starter:8.69.1'
+    implementation 'io.sentry:sentry-logback:8.69.1' // 없으면 GlobalExceptionHandler가 처리한 500이 Sentry로 가지 않는다
+    runtimeOnly 'org.postgresql:postgresql'
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    annotationProcessor 'io.github.openfeign.querydsl:querydsl-apt:7.9:jpa'
+    errorprone 'com.google.errorprone:error_prone_core:2.54.0'
+    errorprone 'com.uber.nullaway:nullaway:0.14.4'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-restclient-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-flyway-test'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'com.tngtech.archunit:archunit-junit6:1.5.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+spotless {
+    java {
+        forbidWildcardImports() // import를 *로 묶지 않는다
+        googleJavaFormat('2.0.0').aosp().maxLineLength(120).reflowLongStrings()
+    }
+}
+
+if (!System.getenv('CI')) {
+    tasks.named('spotlessCheck') { dependsOn 'spotlessApply' } // 내 PC에서는 고치고, CI에서는 검사만 한다
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.errorprone.disableAllWarnings = true // 확실한 실수(오류 등급)만 빌드를 멈춘다
+    options.errorprone.error('EmptyCatch')
+    options.errorprone.disable('UnicodeInCode') // 한글 테스트 이름 허용
+    options.errorprone.excludedPaths = '.*/build/generated/.*' // QueryDSL이 만든 Q 클래스는 고칠 수 없다
+}
+
+tasks.named('compileJava') {
+    options.errorprone.error('NullAway') // @Nullable인 값을 확인하지 않고 쓰면 멈춘다. 테스트 코드에는 켜지 않는다
+    options.errorprone.option('NullAway:AnnotatedPackages', 'org.sopt.loop')
+}
+
+tasks.named('jar') { enabled = false } // 실행할 수 있는 bootJar 하나만 만든다
+
+tasks.named('bootJar') { exclude 'application-local.yml' } // 서버에서 프로필을 빠뜨려도 예제 데이터와 local 비밀값을 쓰지 않는다
+
+tasks.named('test') {
+    useJUnitPlatform()
+    systemProperty 'user.timezone', 'UTC' // 내 PC의 시간대를 쓴 코드가 내 PC에서만 통과하는 것을 막는다
+    testLogging { exceptionFormat = 'full' }
+    def failedTestOutput = new FailedTestOutput(logger)
+    addTestOutputListener(failedTestOutput)
+    addTestListener(failedTestOutput)
+}
+
+/** 실패한 테스트가 주고받은 요청과 응답, 로그만 화면에 보여준다. 그냥 두면 HTML 보고서에만 남는다. */
+class FailedTestOutput implements TestListener, TestOutputListener {
+    private final Logger logger
+    private final Map<Object, StringBuilder> outputs = [:]
+    private String failed = ''
+
+    FailedTestOutput(Logger logger) { this.logger = logger }
+
+    void onOutput(TestDescriptor test, TestOutputEvent event) {
+        outputs.computeIfAbsent(test) { new StringBuilder() }.append(event.message)
+    }
+
+    void afterTest(TestDescriptor test, TestResult result) {
+        def output = outputs.remove(test)
+        if (output && result.resultType == TestResult.ResultType.FAILURE) {
+            failed = output.readLines().findAll { !it.contains(' [given] ') }.join('\n') // 예제 데이터를 넣은 SQL은 뺀다
+        }
+    }
+
+    void beforeTest(TestDescriptor test) { printFailed() }
+    void beforeSuite(TestDescriptor suite) { printFailed() }
+    void afterSuite(TestDescriptor suite, TestResult result) { printFailed(); outputs.remove(suite) }
+
+    /** Gradle이 'FAILED'와 이유를 찍은 다음에 찍는다. 먼저 찍으면 앞에서 실패한 테스트의 것으로 보인다. */
+    private void printFailed() {
+        if (failed) logger.lifecycle(failed)
+        failed = ''
+    }
+}

@@ -1,0 +1,16 @@
+# 내 PC에서 쓰는 DB. 이미 설치한 PostgreSQL(5432)과 겹치지 않게 5433으로 연다.
+name: loop
+services:
+  postgres:
+    image: postgres:18
+    command: -c timezone=Asia/Seoul
+    container_name: loop-postgres
+    ports: ["127.0.0.1:5433:5432"]
+    environment: { POSTGRES_PASSWORD: local, POSTGRES_DB: loop }
+    volumes: [postgres:/var/lib/postgresql]
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres -d loop
+      interval: 2s
+      retries: 60
+volumes:
+  postgres:

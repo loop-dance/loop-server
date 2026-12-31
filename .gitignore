@@ -10,7 +10,8 @@ $RECYCLE.BIN/
 *.swp
 
 # IntelliJ, Eclipse/STS, VS Code
-.idea/
+.idea/*
+!.idea/google-java-format.xml
 *.iml
 *.ipr
 *.iws
@@ -53,6 +54,8 @@ logs/
 application-local*.yml
 application-local*.yaml
 application-local*.properties
+# 셋이 함께 쓰는 내 PC 설정. 진짜 비밀값은 여기에 적지 않고 환경변수로 넣는다
+!src/main/resources/application-local.yml
 *.local.properties
 .aws/
 *.pem
