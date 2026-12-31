@@ -1,5 +1,5 @@
 ---
-name: 작업
+name: 개발 작업
 about: 기능, 리팩터링, 문서, 설정 작업
 title: 'feat: '
 ---

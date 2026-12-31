@@ -1,5 +1,5 @@
 ---
-name: 버그
+name: 버그 신고
 about: 예상과 다르게 동작하는 문제
 title: 'fix: '
 ---
