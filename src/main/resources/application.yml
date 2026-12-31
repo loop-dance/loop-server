@@ -1,0 +1,54 @@
+# 운영 설정이자 모든 환경의 공통 설정. 프로필을 빠뜨려도 운영과 똑같이 켜지게, 운영과 다른 값만 local, test, dev 파일에 적는다.
+# 환경변수는 끝에 콜론을 붙인다. 빼면 값이 없을 때 '${DB_HOST}'라는 글자가 그대로 들어간다.
+spring:
+  application.name: loop
+  profiles.default: local # 서버에 올리는 jar에는 application-local.yml이 없다 (build.gradle)
+  datasource:
+    # DB의 답을 4초 기다리고 끊는다. 웹은 10초까지 기다린다
+    url: jdbc:postgresql://${DB_HOST:}/${DB_NAME:}?connectTimeout=3&socketTimeout=4
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+    hikari: { connection-timeout: 3000, validation-timeout: 2000 }
+  flyway:
+    enabled: false # dev와 prod는 배포할 때 테이블 변경 권한이 있는 계정으로 따로 실행한다. local과 test만 앱이 시작될 때 실행한다
+    url: jdbc:postgresql://${DB_HOST:}/${DB_NAME:}?connectTimeout=3 # socketTimeout을 넣으면 4초 넘게 걸리는 SQL 파일이 실패한다
+    user: ${spring.datasource.username}
+    password: ${spring.datasource.password}
+    out-of-order: false # 늦게 합치는 사람이 파일 이름의 시각을 가장 뒤로 바꾼다
+    validate-migration-naming: true # 이름이 틀린 파일을 건너뛰지 않고 멈춘다
+    ignore-migration-patterns: "*:missing,*:future" # 이전 버전으로 되돌리거나 브랜치를 옮겨도 켜진다
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate:
+      default_batch_fetch_size: 100
+      log_slow_query: 200 # ms. 값은 빼고 SQL만 남는다
+  jackson.factory.constraints.read.max-document-length: 1000000 # 큰 본문으로 메모리가 바닥나지 않게 한다
+  http.clients: { connect-timeout: 2s, read-timeout: 3s, imperative.factory: jdk }
+  web: { locale: ko_KR, locale-resolver: fixed } # 검증 문구를 한국어로 고정한다
+server:
+  compression.enabled: true
+  request.header.forwarded.strategy: web-server # 프록시 뒤에서도 주소가 https로 나온다
+logging:
+  structured:
+    format.console: logstash
+    json:
+      stacktrace.printer: org.sopt.loop.global.logging.SafeStackTracePrinter
+      add.version: ${APP_VERSION:} # 배포한 커밋 번호
+  # 글 로그(local, test)에만 쓰인다. 예외는 라이브러리 줄을, SQL은 긴 컬럼 목록을 접는다
+  pattern.console: "%d{HH:mm:ss.SSS} %clr(%-5p) %clr([%.-8X{requestId:-}]){faint} %clr(%logger{0}){cyan} %replace(%m){'^select .{60,}? from ', 'select … from '} %kvp{NONE}%n%wEx{full,org.springframework,org.apache,org.hibernate,org.junit,org.gradle,jakarta,java.base,jdk.,org.postgresql,com.zaxxer,io.sentry}"
+  level: { org.hibernate.orm.jdbc.error: off, org.apache.coyote.http11.Http11Processor: warn } # 저장하려던 값과 잘못된 주소가 그대로 찍힌다
+sentry:
+  dsn: ${SENTRY_DSN:} # 비어 있으면 앱은 켜지고 오류 알림만 오지 않는다
+  environment: prod
+  release: ${APP_VERSION:}
+  context-tags: requestId
+springdoc:
+  api-docs.enabled: false # local, test, dev에서만 켠다
+  swagger-ui.enabled: false
+  default-produces-media-type: application/json
+  model-converters.java-nullable-property-customizer.enabled: true
+loop:
+  login: { secret: "${LOGIN_SECRET:}", secure-cookie: true }
+  kakao: { client-id: "${KAKAO_CLIENT_ID:}", client-secret: "${KAKAO_CLIENT_SECRET:}", admin-key: "${KAKAO_ADMIN_KEY:}" }
+  web.origins: ${WEB_ORIGINS:}

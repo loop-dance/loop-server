@@ -1,0 +1,20 @@
+# 내 PC. 진짜 비밀값은 여기에 적지 않고 환경변수로 넣는다.
+DB_HOST: localhost:5433
+DB_NAME: loop
+DB_USERNAME: postgres
+DB_PASSWORD: local
+spring.flyway: { enabled: true, locations: "classpath:db/migration,classpath:db/sample" }
+logging:
+  structured.format.console: "" # 비우면 글로 찍는다
+  level:
+    org.sopt.loop: debug # 잠깐 찍어 보는 log.debug
+    org.hibernate.SQL: debug # 실행한 SQL
+    org.hibernate.orm.jdbc.bind: trace # SQL의 ?에 들어간 값
+    org.apache.coyote.http11.Http11Processor: info # 주소가 잘못되어 우리 코드까지 오지 못한 요청
+# 셋 다 있어야 PC에 SENTRY_DSN이 있어도 보내지 않는다. 로그 쪽(logging)은 앱 쪽이 꺼지면 SENTRY_DSN을 읽어 스스로 켜진다
+sentry: { dsn: "", enabled: false, logging.enabled: false }
+springdoc: { api-docs.enabled: true, swagger-ui.enabled: true }
+loop:
+  login: { secret: local-only-secret-local-only-secret, secure-cookie: false, local-login: true } # http라 끈다. Safari는 켜면 쿠키를 저장하지 않는다
+  kakao: { client-id: "${KAKAO_CLIENT_ID:none}", client-secret: "${KAKAO_CLIENT_SECRET:none}", admin-key: "${KAKAO_ADMIN_KEY:none}" }
+  web.origins: http://localhost:3000
