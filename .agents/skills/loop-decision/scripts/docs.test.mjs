@@ -371,7 +371,7 @@ function draft(change = {}, ...flags) {
   return r;
 }
 
-test("노션에 올리기 전의 초안을 검사한다", () => {
+test("올리기 전의 초안을 검사한다", () => {
   const ok = draft();
   assert.equal(ok.status, 0, ok.stderr);
   // 계획에는 올릴 글이 그대로 있고, 상태는 `결정 중`이다.
@@ -383,9 +383,9 @@ test("노션에 올리기 전의 초안을 검사한다", () => {
   assert.equal(tricky.status, 0, tricky.stderr);
   for (const shown of [code, "`^[a-z](-[a-z]+)*$`", "## 다시 볼 때", "| Learning Note · 왜 다를까 | {새로 만들기 등} | - |"]) assert.ok(tricky.stdout.includes(shown), shown);
   const rows = (n) => ({ "standard.md": DRAFT["standard.md"] + "| 항목 | 값 | 이유 |\n".repeat(n - 1) });
-  assert.ok(draft(rows(12)).stdout.includes("이대로 올릴까요?"));
-  assert.ok(!draft(rows(13)).stdout.includes("이대로 올릴까요?"));
-  assert.ok(draft(rows(13), "--long").stdout.includes("이대로 올릴까요?"));
+  assert.ok(draft(rows(12)).stdout.includes("이대로 저장소와 노션에 올릴까요?"));
+  assert.ok(!draft(rows(13)).stdout.includes("이대로 저장소와 노션에 올릴까요?"));
+  assert.ok(draft(rows(13), "--long").stdout.includes("이대로 저장소와 노션에 올릴까요?"));
   const adr = DRAFT["adr-use-a.md"];
   for (const [change, why] of [
     [{ "adr-use-a.md": adr.replace(/## 트레이드오프[\s\S]*?(?=## 다시)/, "") }, "'## 트레이드오프'가 없다"],
@@ -402,4 +402,40 @@ test("노션에 올리기 전의 초안을 검사한다", () => {
     assert.equal(r.status, 1);
     assert.ok(r.stderr.includes(why), `${why}\n${r.stderr}`);
   }
+});
+
+test("초안을 저장소 문서로 옮기고 링크를 잇는다", () => {
+  const t = setup();
+  t.move();
+  const put = (name, text) => (fs.mkdirSync(t.at(".decisions/cache"), { recursive: true }), fs.writeFileSync(t.at(".decisions/cache", name), text));
+  put("standard.md", DRAFT["standard.md"].replace("이미지 저장에 적용한다.", "[S3](../../docs/standards/aws-s3.md)에 적용한다. `[코드](adr-use-a.md)`"));
+  put("adr-use-a.md", DRAFT["adr-use-a.md"]);
+  fs.mkdirSync(t.at(".agents/skills/loop-dev"), { recursive: true });
+  fs.writeFileSync(t.at(".agents/skills/loop-dev/SKILL.md"), "| 이미지 | `aws-s3.md` |\n");
+  const r = t.run("add", ".decisions/cache");
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /cache\.md를 언제 읽을지 표에 없다/);
+  assert.match(t.docs.read("standards/cache.md"), /^---\ndate: 2026-12-24\n---\n\n# 이미지 저장\n\n\[S3\]\(aws-s3\.md\)에 적용한다\. `\[코드\]\(adr-use-a\.md\)`/);
+  assert.match(t.docs.read("standards/cache.md"), /\[가를 쓴다\]\(\.\.\/adr\/0003-use-a\.md\)/);
+  assert.match(t.docs.read("adr/0003-use-a.md"), /^---\ndate: 2026-12-24\n---\n\n# 가를 쓴다\n\n## 배경/);
+  assert.match(t.docs.read("README.md"), /0003 \[가를 쓴다\]/);
+  assert.equal(t.run("check").code, 1);
+  fs.writeFileSync(t.at(".agents/skills/loop-dev/SKILL.md"), "`aws-s3.md`, `cache.md`\n");
+  assert.equal(t.run("check").code, 0, t.run("check").out);
+  const again = t.run("add", ".decisions/cache");
+  assert.equal(again.code, 1);
+  assert.match(again.out, /이미 있다/);
+  assert.ok(!fs.existsSync(t.at("docs/adr/0004-use-a.md")));
+});
+
+test("Claude용 스킬의 머리말이 원본과 다르거나 없는 표준을 읽으라고 하면 알린다", () => {
+  const t = setup();
+  t.move();
+  const skill = (dir, name, text) => (fs.mkdirSync(t.at(dir, "skills", name), { recursive: true }), fs.writeFileSync(t.at(dir, "skills", name, "SKILL.md"), text));
+  skill(".agents", "loop-dev", "---\nname: loop-dev\ndescription: 새 설명\n---\n`aws-s3.md`, `gone.md`\n");
+  skill(".claude", "loop-dev", "---\nname: loop-dev\ndescription: 옛 설명\n---\n");
+  const r = t.run("check");
+  assert.equal(r.code, 1);
+  assert.match(r.out, /없는 표준 gone\.md/);
+  assert.match(r.out, /description을 원본과 같게/);
 });

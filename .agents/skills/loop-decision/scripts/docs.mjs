@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// 노션에 올릴 초안을 검사하고(draft), 노션에서 내보낸 Markdown을 저장소 문서로 옮기고(plan → convert), 저장소 문서를 검사한다(check).
+// 초안을 검사해(draft) 저장소 문서로 옮기고(add), 노션에서 내보낸 Markdown을 저장소 문서로 옮기고(plan → convert), 저장소 문서를 검사한다(check).
 //   node docs.mjs draft <초안 폴더> [--long]
+//   node docs.mjs add <초안 폴더> [docs]
 //   node docs.mjs plan <내보낸 폴더> <계획.json> [docs]
 //   node docs.mjs convert <내보낸 폴더> <계획.json> [docs]
 //   node docs.mjs index [docs]
@@ -229,7 +230,14 @@ function convert(root, planFile, docs) {
   }
   if (errors.length) fail(["아무 파일도 쓰지 않았다.", ...errors]);
 
-  // 옆 폴더에서 검사까지 통과한 뒤에만 docs를 바꾼다. 옆에 두어야 docs 밖을 가리키는 상대 링크도 확인된다.
+  place(files, docs, notes);
+  fs.rmSync(planFile);
+  console.log(`문서 ${files.filter((f) => f.text).length}개를 ${docs}에 쓰고 검사를 통과했다. 계획 파일은 지웠다.`);
+  if (notes.length) console.log(["확인할 것", ...notes.map((n) => `- ${n}`)].join("\n"));
+}
+
+// 옆 폴더에서 검사까지 통과한 뒤에만 docs를 바꾼다. 옆에 두어야 docs 밖을 가리키는 상대 링크도 확인된다.
+function place(files, docs, notes) {
   const stage = `${docs.replace(/[\\/]+$/, "")}.tmp`;
   if (fs.existsSync(stage)) fail(`${stage}가 이미 있다. 내용을 확인하고 옮기거나 지운 뒤 다시 한다.`);
   let problems;
@@ -246,19 +254,73 @@ function convert(root, planFile, docs) {
     writeIndex(stage);
     const found = inspect(stage);
     problems = found.errors.map((e) => `- ${e.replaceAll(stage, docs)}`);
-    notes.push(...found.unused.map((e) => e.replaceAll(stage, docs))); // 먼저 옮긴 표준은 옮긴 뒤에 고친다
-    if (!problems.length) {
-      fs.cpSync(stage, docs, { recursive: true });
-      fs.rmSync(planFile);
-    }
+    notes.push(...[...found.unused, ...skills(docs, stage)].map((e) => e.replaceAll(stage, docs))); // 옮긴 뒤에 고칠 것
+    if (!problems.length) fs.cpSync(stage, docs, { recursive: true });
   } catch (e) {
     problems = [`- ${e.message.replaceAll(stage, docs)}`];
   } finally {
     fs.rmSync(stage, { recursive: true, force: true });
   }
   if (problems.length) fail(["아무 파일도 쓰지 않았다. 옮긴 결과에 문제가 있다.", ...problems]);
-  console.log(`문서 ${files.filter((f) => f.text).length}개를 ${docs}에 쓰고 검사를 통과했다. 계획 파일은 지웠다.`);
-  if (notes.length) console.log(["확인할 것", ...notes.map((n) => `- ${n}`)].join("\n"));
+}
+
+const KINDS = [[/^standard\.md$/, "표준"], [/^adr-(.+)\.md$/, "ADR"], [/^note-(.+)\.md$/, "학습"]];
+const kindOf = (file) => KINDS.find(([name]) => name.test(path.basename(file)))?.[1] ?? null;
+
+// 승인받은 초안을 저장소 문서로 옮긴다. 초안끼리의 링크는 옮긴 파일로 잇는다.
+function add(dir, docs) {
+  const drafts = walk(dir).filter((f) => f.endsWith(".md"));
+  if (!drafts.length) throw new Error(`${dir}에 초안이 없다.`);
+  let number = Math.max(0, ...walk(path.join(docs, DIRS.ADR)).map((f) => Number(path.basename(f).slice(0, 4)) || 0));
+  const target = new Map();
+  for (const file of drafts) {
+    const kind = kindOf(file);
+    if (!kind) fail(`${file}: 초안 이름이 아니다. draft로 먼저 검사한다`);
+    const slug = kind === "표준" ? path.basename(path.resolve(dir)) : path.basename(file, ".md").replace(/^(adr|note)-/, "");
+    const to = path.join(docs, DIRS[kind], `${kind === "ADR" ? `${String(++number).padStart(4, "0")}-` : ""}${slug}.md`);
+    if (fs.existsSync(to)) fail(`${to}가 이미 있다. 있던 문서는 초안 없이 그 파일을 고친다`);
+    target.set(path.resolve(file), to);
+  }
+  const files = drafts.map((from) => {
+    const to = target.get(path.resolve(from));
+    const [title, ...rest] = read(from).trim().split("\n");
+    const { date, rest: body } = kindOf(from) === "학습" ? { rest: rest.join("\n").trim() } : headLine(rest.join("\n").trim());
+    const relink = (text) =>
+      text.replace(CODE_OR_LINK, (all, image, label, angled, plain, hint = "") => {
+        const url = angled ?? plain;
+        if (label === undefined || /^([a-z][a-z0-9+.-]*:|#)/i.test(url)) return all;
+        const [name, hash] = url.split("#");
+        const old = path.resolve(path.dirname(from), decode(name));
+        const link = path.relative(path.dirname(path.resolve(to)), path.resolve(target.get(old) ?? old)).split(path.sep).join("/");
+        return `${image}[${label}](${link}${hash ? `#${hash}` : ""}${hint})`;
+      });
+    return { file: to, text: `${date ? `---\ndate: ${date}\n---\n\n` : ""}${title}\n\n${outsideFence(body, relink)}\n` };
+  });
+  const notes = [];
+  place(files, docs, notes);
+  console.log(["아래 파일을 쓰고 검사를 통과했다.", ...files.map((f) => `- ${f.file}`)].join("\n"));
+  if (notes.length) console.log(["이어서 고칠 것", ...notes.map((n) => `- ${n}`)].join("\n"));
+}
+
+// loop-dev의 표에서 빠진 표준은 구현할 때 읽히지 않고, 머리말이 원본과 다른 스킬은 Claude에서 다르게 불린다.
+function skills(docs, from = docs) {
+  const root = path.dirname(path.resolve(docs));
+  const errors = [];
+  const dev = path.join(root, ".agents/skills/loop-dev/SKILL.md");
+  if (fs.existsSync(dev)) {
+    const named = new Set([...read(dev).matchAll(/`([a-z0-9-]+\.md)`/g)].map((m) => m[1]));
+    const have = new Set(walk(path.join(from, DIRS.표준)).map((f) => path.basename(f)));
+    for (const f of have) if (!named.has(f)) errors.push(`.agents/skills/loop-dev/SKILL.md: ${f}를 언제 읽을지 표에 없다`);
+    for (const f of named) if (!have.has(f)) errors.push(`.agents/skills/loop-dev/SKILL.md: 없는 표준 ${f}를 읽으라고 한다`);
+  }
+  const claude = path.join(root, ".claude/skills");
+  for (const name of fs.existsSync(claude) ? fs.readdirSync(claude) : []) {
+    const [copy, original] = [claude, path.join(root, ".agents/skills")].map((d) => path.join(d, name, "SKILL.md"));
+    if (!fs.existsSync(copy) || !fs.existsSync(original)) continue;
+    const [a, b] = [copy, original].map((f) => frontMatter(read(f)).meta);
+    if (a.name !== b.name || a.description !== b.description) errors.push(`.claude/skills/${name}/SKILL.md: name과 description을 원본과 같게 쓴다`);
+  }
+  return errors;
 }
 
 function frontMatter(text) {
@@ -408,18 +470,18 @@ function inspect(docs) {
 
 function check(docs) {
   const { errors, unused, count } = inspect(docs);
-  errors.push(...unused);
+  errors.push(...unused, ...skills(docs));
   if (errors.length) fail([`문제 ${errors.length}개`, ...errors.map((e) => `- ${e}`)]);
   console.log(`문서 ${count}개 검사 통과`);
 }
 
-// 노션에 올리기 전의 초안. 파일 이름으로 종류를 알고, 날짜는 본문 첫 줄에 있다.
+// 올리기 전의 초안. 파일 이름으로 종류를 알고, 날짜는 본문 첫 줄에 있다.
 function draft(dir, long) {
   const files = walk(dir).filter((f) => f.endsWith(".md"));
   if (!files.length) throw new Error(`${dir}에 초안이 없다.`);
   const errors = files.flatMap((file) => {
     const name = path.basename(file);
-    const kind = name === "standard.md" ? "표준" : name.startsWith("adr-") ? "ADR" : name.startsWith("note-") ? "학습" : null;
+    const kind = kindOf(file);
     if (!kind) return [`${name}: 이름을 standard.md, adr-{영문-제목}.md, note-{영문-제목}.md 가운데 하나로 짓는다`];
     const text = read(file).trim();
     const { date } = headLine(text.replace(/^#\s.*\n+/, ""));
@@ -466,9 +528,10 @@ function planOf(files) {
     "| 문서 | 처리 | 상태 |\n| --- | --- | --- |",
     ...docs.map((d) => `| ${d.kind} · ${d.title} | {새로 만들기 등}${d.kind === "개발 표준" ? "{카테고리}" : ""} | ${d.kind === "Learning Note" ? "-" : "`결정 중`"} |`),
     "\n**제가 채운 것:** {사용자가 고르거나 동의한 적 없는 값. 없으면 이 줄을 뺀다}",
+    "**올리는 곳:** {브랜치와 PR, 또는 바로 push할 브랜치}{. 새 표준이면 `loop-dev`의 표에 언제 읽을지 한 줄도 넣음}. 그다음 노션에 똑같이 올림",
     ...docs.map((d) => `\n# ${d.kind} · ${d.title}\n\n${d.body}`),
     ...(docs.some((d) => d.kind === "ADR") ? ["\nADR에는 논의한 배경과 참고 링크도 함께 올라갑니다."] : []),
-    "\n이대로 올릴까요?",
+    "\n이대로 저장소와 노션에 올릴까요?",
   ].join("\n");
 }
 
@@ -477,6 +540,7 @@ process.on("uncaughtException", (e) => fail(e.message));
 if (command === "plan" && args.length >= 2) plan(args[0], args[1], args[2] ?? "docs");
 else if (command === "convert" && args.length >= 2) convert(args[0], args[1], args[2] ?? "docs");
 else if (command === "draft" && (args.length === 1 || args[1] === "--long")) draft(args[0], args.length > 1);
+else if (command === "add" && args.length >= 1) add(args[0], args[1] ?? "docs");
 else if (command === "index") writeIndex(args[0] ?? "docs");
 else if (command === "check") check(args[0] ?? "docs");
-else fail("사용법: docs.mjs draft <초안 폴더> [--long] · docs.mjs plan|convert <내보낸 폴더> <계획.json> [docs] · docs.mjs index|check [docs]");
+else fail("사용법: docs.mjs draft <초안 폴더> [--long] · docs.mjs add <초안 폴더> [docs] · docs.mjs plan|convert <내보낸 폴더> <계획.json> [docs] · docs.mjs index|check [docs]");
