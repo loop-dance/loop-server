@@ -1,27 +1,13 @@
 ---
-date: 2026-12-30
+date: 2027-01-02
 notion: https://app.notion.com/p/445f4224351181ae8b10ebc87991f91a
 ---
 
 # Spring 코드 작성
 
-기능을 개발할 때 코드를 어디에 두고 각 클래스가 무엇을 맡는지 정한다. 새 코드는 아래 견본과 같은 모양으로 작성하고, 견본과 이 문서에 없는 것은 Spring 공식 문서의 방식을 따른다.
+기능을 개발할 때 코드를 어디에 두고 각 클래스가 무엇을 맡는지 정한다. 새 코드는 이 문서의 예시와 `develop`에 이미 있는 비슷한 코드의 모양을 따르고, 둘 다 없으면 Spring 공식 문서의 방식을 따른다.
 
-## 견본
-
-만들려는 것과 비슷한 코드를 먼저 열어 보고 시작한다. ERD를 다시 정하는 동안 견본 코드를 `develop`에서 뺐으므로 [빼기 전 커밋 `37fbccb`](https://github.com/loop-dance/loop-server/tree/37fbccb6568545a11e6226336ebbdf126ea582d1)에서 연다. 다른 표준 문서가 가리키는 견본, 공통 코드, `ArchitectureTest` 같은 검사도 모두 그 커밋에 있다. 테이블과 컬럼은 옛 설계이므로 코드의 모양만 따른다.
-
-| 만들 것 | 견본 |
-| --- | --- |
-| 목록과 상세 조회 | `LessonController`, `LessonService`, `LessonQueryRepository` |
-| 운영자용 목록·등록·수정·삭제 | `AdminStudioController`, `AdminStudioService`, `StudioQueryRepository`, `Studio` |
-| 행을 지우지 않는 삭제(소프트 딜리트) | `AdminLessonService.deleteLesson`, `LessonRepository` |
-| 찜처럼 켜고 끄는 기능 | `WishController`, `WishService`, `WishRepository` |
-| 목록에 다른 도메인의 값 합치기 | `LessonSummaryService` |
-| 외부 API 호출 | `KakaoClient`, `KakaoClientTest` |
-| 외부 API를 호출하고 DB에도 저장하는 기능 | `MemberWithdrawalService`(호출), `MemberService`(저장) |
-| 알림처럼 요청이 끝난 뒤 할 일 | [외부 API와 후속 작업](external.md)의 예시 |
-| API 테스트와 단위 테스트 | `WishApiTest`, `LessonTest` |
+표준이 이름으로 부르는 공통 코드와 검사(`BaseTimeEntity`, `GlobalExceptionHandler`, `ArchitectureTest` 등)가 `develop`에 없으면, 처음 필요한 PR에서 표준대로 만든다.
 
 ## 결정
 

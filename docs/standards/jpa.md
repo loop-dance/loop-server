@@ -1,5 +1,5 @@
 ---
-date: 2026-12-31
+date: 2027-01-02
 notion: https://app.notion.com/p/445f4224351181ebb635c6eb2323b5b6
 ---
 
@@ -30,7 +30,7 @@ notion: https://app.notion.com/p/445f4224351181ebb635c6eb2323b5b6
 | 항목 | 결정 | 이유 |
 | --- | --- | --- |
 | 조회 방법 | 조건이 고정되어 있으면 메서드 이름이나 `@Query`로, 사용자의 선택에 따라 들어가거나 빠지는 조건이 있으면 QueryDSL(조회 조건을 Java 코드로 쓰는 도구)로 작성한다. 결과는 엔티티로 받고 응답 DTO는 Service에서 만든다. ID만 필요하면 ID 목록으로, 여러 대상의 개수를 한 번에 세면 `Map`으로 받는다 | 쿼리에서 DTO로 바로 받으면 상태처럼 계산하는 값을 쿼리에도 작성해야 한다. [ADR](../adr/0012-querydsl.md) |
-| 연관된 데이터 | 연관된 데이터가 하나면 `@EntityGraph`나 `fetchJoin()`으로 함께 조회하고, 여러 개면 목록의 ID를 모아 연관 데이터를 한 번에 조회한다. 반복문 안에서 조회하지 않는다. 하나씩 따로 저장해야 하는 `Job`은 예외다. 견본은 `LessonSummaryService`다 | 목록이 길어져도 쿼리 수가 늘지 않는다. [ADR](../adr/0034-n-plus-one.md) |
+| 연관된 데이터 | 연관된 데이터가 하나면 `@EntityGraph`나 `fetchJoin()`으로 함께 조회하고, 여러 개면 목록의 ID를 모아 연관 데이터를 한 번에 조회한다. 반복문 안에서 조회하지 않는다. 하나씩 따로 저장해야 하는 `Job`은 예외다. | 목록이 길어져도 쿼리 수가 늘지 않는다. [ADR](../adr/0034-n-plus-one.md) |
 | 정렬 | 목록은 항상 정렬하고, 마지막 기준은 `id`처럼 그 목록 안에서 겹치지 않는 값으로 한다. 예: `findAllByStudioIdOrderByStartsAtAscIdAsc`. 운영자용 목록은 기획에 정한 순서가 없으면 최근에 등록한 순서(`id desc`)로 한다 | 정렬이 없거나 정렬 기준의 값이 같은 행이 있으면 PostgreSQL은 데이터를 고친 뒤 순서를 바꿔 돌려준다. [ADR](../adr/0046-offset-page.md) |
 | 전체 개수 | 목록과 개수 쿼리가 같은 `matches(…)`를 쓴다. 다른 테이블의 값으로 거르는 조건은 `join` 대신 `in` 서브쿼리로 쓴다 | `join`하면 장르가 둘인 수업이 두 번 세어져 `수업 N개 보기`의 수가 실제 목록보다 커진다. [ADR](../adr/0046-offset-page.md) |
 | 이름 검색 | `search_text` 컬럼을 `SearchText.normalize(keyword)`와 `LIKE`로 비교한다. 이 컬럼은 이름이 바뀌면 PostgreSQL이 다시 계산하므로 Java에서 채우지 않는다 | 대소문자와 띄어쓰기가 달라도 찾는다. [ADR](../adr/0035-search-like.md) |
@@ -39,8 +39,8 @@ notion: https://app.notion.com/p/445f4224351181ebb635c6eb2323b5b6
 
 | 항목 | 결정 | 이유 |
 | --- | --- | --- |
-| 운영자가 수정하는 데이터 | 엔티티에 `@Version`을 두고, 조회 응답으로 준 `version`을 수정 요청에서 다시 받아 Service에서 지금 값과 비교한다. 다르면 `CONFLICT`(409)로 거절한다. 견본은 `AdminStudioService.updateStudio`다 | 나중에 저장한 사람이 먼저 저장한 내용을 지우지 않는다. `@Version`만 붙이고 `version`을 비교하지 않으면 정확히 동시에 저장한 요청의 충돌만 막는다. [ADR](../adr/0027-concurrency.md) |
-| 켜고 끄는 기능 | 찜처럼 누를 때 행을 새로 저장하면, `findByIdForUpdate`로 회원의 행을 잠그고 이미 저장됐는지 확인한 뒤 저장한다. 견본은 `WishService.createWish`다. 이미 있는 행의 값만 바꾸는 기능은 회원의 행을 잠그지 않는다 | 버튼을 빠르게 두 번 눌러도 둘 다 성공으로 응답한다. [ADR](../adr/0027-concurrency.md) |
+| 운영자가 수정하는 데이터 | 엔티티에 `@Version`을 두고, 조회 응답으로 준 `version`을 수정 요청에서 다시 받아 Service에서 지금 값과 비교한다. 다르면 `CONFLICT`(409)로 거절한다. | 나중에 저장한 사람이 먼저 저장한 내용을 지우지 않는다. `@Version`만 붙이고 `version`을 비교하지 않으면 정확히 동시에 저장한 요청의 충돌만 막는다. [ADR](../adr/0027-concurrency.md) |
+| 켜고 끄는 기능 | 찜처럼 누를 때 행을 새로 저장하면, `findByIdForUpdate`로 회원의 행을 잠그고 이미 저장됐는지 확인한 뒤 저장한다. 이미 있는 행의 값만 바꾸는 기능은 회원의 행을 잠그지 않는다 | 버튼을 빠르게 두 번 눌러도 둘 다 성공으로 응답한다. [ADR](../adr/0027-concurrency.md) |
 | 여러 기능이 서로 다른 값을 바꾸는 엔티티 | `Member`처럼 `@DynamicUpdate`를 붙여 바뀐 컬럼만 저장한다 | 로그인이 닉네임을 저장하면서, 그사이 다른 기능이 바꾼 값을 이전으로 되돌리는 것을 막는다. [ADR](../adr/0027-concurrency.md) |
 | 삭제 | DB에서 행을 실제로 지운다. 수업만 예외로, 행을 지우지 않고 `deleted_at`에 삭제한 시각을 저장한다. 견본은 `AdminLessonService.deleteLesson`이다 | 운영자가 수업을 삭제해도, 그 수업을 찜한 회원의 찜 목록에는 수업이 보여야 한다. [ADR](../adr/0028-delete.md) |
 | 수업을 찾는 조회를 새로 만들 때 | 삭제한 수업은 결과에서 뺀다. QueryDSL에서는 `LessonConditions`의 조건을 쓰고, 종료된 수업까지 찾는 조회에서는 `isNotDeleted`를 쓴다. `LessonRepository`에 추가하는 메서드의 이름은 `findByIdAndDeletedAtIsNull`처럼 짓는다. 찜 목록만 삭제한 수업을 함께 조회한다 | 삭제한 수업이 목록이나 상세 화면에 나오지 않는다. [ADR](../adr/0028-delete.md) |

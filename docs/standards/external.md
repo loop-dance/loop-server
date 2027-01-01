@@ -1,5 +1,5 @@
 ---
-date: 2026-12-31
+date: 2027-01-02
 notion: https://app.notion.com/p/445f422435118172b23fccef748aef1b
 ---
 
@@ -10,8 +10,6 @@ notion: https://app.notion.com/p/445f422435118172b23fccef748aef1b
 ## 결정
 
 ### 외부 API 호출
-
-견본은 `KakaoClient`와 `KakaoClientTest`다.
 
 | 항목 | 결정 | 이유 |
 | --- | --- | --- |
@@ -38,7 +36,7 @@ notion: https://app.notion.com/p/445f422435118172b23fccef748aef1b
 | 항목 | 결정 | 이유 |
 | --- | --- | --- |
 | 할 일 저장 | 원인이 된 데이터와 같은 트랜잭션에서 저장하고, 받을 사람마다 한 행씩 만든다. 예: `AdminLessonService.updateLesson`이 `NotificationService`를 호출해 저장한다. 컬럼은 `status`, `attemptCount`, `attemptedAt`을 둔다. 보낼 내용은 저장하지 않고 발송할 때 만든다. 회원이 받은 알림을 화면에서 다시 보여 줘야 할 때만, 발송에 성공한 뒤 보낸 글을 저장한다 | 휴강만 저장되고 알림이 빠지는 일이 없다. 누구에게 보내지 못했는지 알 수 있다. [ADR](../adr/0009-db-and-job.md) |
-| `Job` | 그 도메인의 `service` 패키지에 `{하는 일}Job` 클래스를 만들고 `@Scheduled(fixedDelay = …)` 메서드를 둔다. `@Transactional`은 붙이지 않는다. 로컬에서는 자동으로 실행되고 테스트에서는 꺼져 있다 | 요청 없이 실행되는 코드를 이름으로 찾는다. [ADR](../adr/0009-db-and-job.md) |
+| `Job` | 그 도메인의 `service` 패키지에 `{하는 일}Job` 클래스를 만들고 `@Scheduled(fixedDelay = …)` 메서드를 둔다. `@Transactional`은 붙이지 않는다. `loop.scheduling` 설정으로 모든 `Job`을 한 번에 켜고 끄며, 기본값은 켜짐이고 테스트에서는 끈다. 이 설정은 `Job`을 처음 만드는 PR에서 추가한다 | 요청 없이 실행되는 코드를 이름으로 찾는다. [ADR](../adr/0009-db-and-job.md) |
 | 하나를 처리하는 순서 | ① 행을 잠그고 시도한 횟수와 시각을 저장한다 ② 외부 API를 호출한다 ③ 결과를 저장한다. 세 단계는 각각 다른 트랜잭션이다 | 처리하다 서버가 꺼져도 시도한 기록이 남고, 서버가 두 대여도 같은 일은 한 대만 처리한다. [ADR](../adr/0041-job-steps.md) |
 | 결과에 따른 상태 | 처음은 `PENDING`, 성공하면 `SENT`, 보낼 필요가 없어졌거나 `enabled`가 꺼져 있으면 `SKIPPED`다. 실패했거나 보냈는지 알 수 없으면 1분 뒤 한 번만 다시 시도하고, 또 실패하면 `FAILED`로 바꾸고 `error` 로그를 남긴다. 로그의 문구는 `알림 발송`으로 시작한다 | `PENDING`으로 계속 남는 일이 없다. [디스코드 알림](monitoring.md)은 로그에서 이 문구를 찾아 디스코드로 알린다. [ADR](../adr/0041-job-steps.md) |
 | 두 번 보내지 않게 할 때 | 업체가 중복 방지 키(같은 키로 다시 요청하면 한 번만 처리하는 값)를 지원하면 우리 알림의 ID를 키로 함께 보낸다. Client 테스트에서 요청에 이 키가 있는지 확인한다 | 응답을 받지 못해 다시 보내도 회원은 알림을 한 번만 받는다. [ADR](../adr/0041-job-steps.md) |

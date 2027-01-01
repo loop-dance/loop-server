@@ -5,7 +5,7 @@ notion: https://app.notion.com/p/445f422435118173811ed73729b9b37c
 
 # Spring 프로젝트 설정
 
-기본 프로젝트의 설정이다. 기본 프로젝트는 공통 설정과 견본 기능을 미리 만들어 둔 코드로, 지금 `develop`에는 빌드 설정과 빈 앱만 있고, 공통 코드와 견본 기능은 [빼기 전 커밋 `37fbccb`](https://github.com/loop-dance/loop-server/tree/37fbccb6568545a11e6226336ebbdf126ea582d1)에 있다. 기능을 개발할 때는 기본 프로젝트의 설정을 그대로 쓰고, 설정이나 라이브러리를 추가할 때 읽는다. 로컬 DB와 서버 실행은 [Docker 사용 규칙](https://app.notion.com/p/Docker-445f4224351181648137c59aa90f6003)을 따른다.
+서버의 공통 설정이다. 기능을 개발할 때는 그대로 쓰고, 설정이나 라이브러리를 추가할 때 읽는다. 로컬 DB와 서버 실행은 [Docker 사용 규칙](https://app.notion.com/p/Docker-445f4224351181648137c59aa90f6003)을 따른다.
 
 ## 결정
 
@@ -20,7 +20,7 @@ notion: https://app.notion.com/p/445f422435118173811ed73729b9b37c
 | SQL 파일의 순서 | `out-of-order`를 끄고, 항상 파일 이름의 시각 순서대로 실행한다. PR을 합치기 직전에 `develop`에 있는 가장 최신 SQL 파일과 내 SQL 파일의 이름을 비교한다. 내 파일의 시각이 더 이르면 가장 뒤가 되도록 내 파일의 이름을 바꾼다. 이름을 바꾼 파일을 로컬 DB에 이미 적용했으면 로컬 DB를 초기화한다 | 모든 DB에서 SQL이 같은 순서로 실행된다. [스키마 변경과 배포](https://app.notion.com/p/445f4224351181ec8e1cfa149edea4fa)와 같은 규칙이다. [ADR](../adr/0011-flyway.md) |
 | `open-in-view` | 끈다 | 이 설정을 끄면 조회가 Service 안에서만 실행되고, 응답을 보내는 동안 DB 커넥션을 쓰지 않는다. [ADR](../adr/0034-n-plus-one.md) |
 | 환경 | `local`, `test`, `dev`, `prod`로 나누고 서버에서는 `SPRING_PROFILES_ACTIVE`로 정한다. `application.yml`에는 운영 기준의 값을, 환경별 파일에는 운영과 다른 값만 적는다 | 서버에서 프로필을 빠뜨려도 운영 기준의 안전한 설정으로 실행된다. 내 PC에서는 프로필을 지정하지 않으면 `local`로 실행된다. [ADR](../adr/0043-config-properties.md) |
-| 우리가 만든 설정값 | `loop.`으로 시작하는 이름을 붙이고 `@Validated @ConfigurationProperties` record로 받는다. 필드에는 `@NotBlank`나 `@NotNull`을 붙인다. 견본은 `KakaoProperties`다 | 값이 빠지면 서버가 시작되지 않아 값이 빠진 것을 배포할 때 바로 안다. [ADR](../adr/0043-config-properties.md) |
+| 우리가 만든 설정값 | `loop.`으로 시작하는 이름을 붙이고 `@Validated @ConfigurationProperties` record로 받는다. 필드에는 `@NotBlank`나 `@NotNull`을 붙인다. 예: `KakaoProperties` | 값이 빠지면 서버가 시작되지 않아 값이 빠진 것을 배포할 때 바로 안다. [ADR](../adr/0043-config-properties.md) |
 | 비밀값 | 환경변수로만 넣고 `.env.example`에는 환경변수의 이름만 적는다. 앱은 `.env` 파일을 직접 읽지 않으므로 환경변수는 IDE의 실행 설정이나 터미널에 넣는다. 환경변수를 추가하거나 바꾸면 PR 본문에 적는다. 키가 없어도 개발할 수 있으면 `application-local.yml`에 `${KAKAO_CLIENT_ID:none}`처럼 기본값을 적는다 | 저장소가 공개되어 있다. [설정과 비밀값 관리](https://app.notion.com/p/445f4224351181839405d2830a85165b) |
 | Swagger | `prod`에서는 끈다 | `prod`에서 Swagger를 켜 두면 누구나 운영자용 API의 목록과 형식까지 볼 수 있다. [ADR](../adr/0049-swagger.md) |
 | 운영자 지정 | 가입한 회원은 모두 `MEMBER`다. 운영자로 지정할 회원은 운영 DB에서 그 회원의 `role`을 `ADMIN`으로 바꾼다. `ADMIN`으로 바꾸면 그 회원이 웹에 다시 접속할 때부터, `MEMBER`로 되돌리면 바로 운영자 권한이 없어진다 | 운영자가 몇 명뿐이라, 운영자를 지정하는 화면은 만들지 않는다. [ADR](../adr/0013-access-by-url.md) |
