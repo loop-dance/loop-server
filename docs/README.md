@@ -108,7 +108,6 @@ node .agents/skills/loop-decision/scripts/docs.mjs check
 - 0057 [PR은 승인 없이 검사만 통과하면 합친다](adr/0057-merge-without-approval.md)
 - 0058 [제약은 DB에도 만든다](adr/0058-db-constraints.md)
 - 0059 [요청의 문자열은 공통 코드가 먼저 다듬는다](adr/0059-request-text.md)
-- 0060 [수업의 변경은 수업과 변경 기록에 남긴다](adr/0060-lesson-change.md)
 - 0061 [쿠키의 JWT는 직접 만든 필터로 확인한다](adr/0061-login-filter.md)
 - 0062 [공개하기 전에는 부하 테스트를 하지 않는다](adr/0062-load-test.md)
 - 0063 [`@Nullable`인 값을 확인하지 않으면 NullAway로 컴파일을 막는다](adr/0063-nullaway.md)
@@ -119,5 +118,7 @@ node .agents/skills/loop-decision/scripts/docs.mjs check
 - 0068 [수업은 `/admin` API로만 입력하고 관리자 페이지는 나중에 만든다](adr/0068-admin-page.md)
 - 0069 [Action은 잠그고, 취약점 검사는 GitHub 기본 설정으로 켠다](adr/0069-github-security.md)
 - 0070 [검색 조건에는 시작하지 않은 수업이 있는 항목만 보여 준다](adr/0070-filter-options.md)
+- 0071 [수업에는 바로 전 값만 남긴다](adr/0071-lesson-previous-values.md)
+- 0072 [댄서가 연 수업은 수업에 연 댄서를 적는다](adr/0072-lesson-host.md)
 
 <!-- 목록 끝 -->

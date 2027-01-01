@@ -17,13 +17,14 @@ notion: https://app.notion.com/p/445f4224351181ebb635c6eb2323b5b6
 | 여러 명이 쓰는 테이블 | 두 명 이상이 쓸 테이블은 SQL 파일과 엔티티만 담은 PR을 먼저 합친다. 기능은 그다음 PR로 올린다 | 같은 테이블을 각자 만들지 않는다 |
 | 샘플 데이터 | `R__sample.sql`은 행의 ID를 고정하고 `on conflict (id) do update`로 넣는다. ID를 고정하기 어려운 중간 테이블의 행은 지우고 다시 넣는다 | 파일을 고칠 때마다 처음부터 다시 실행되므로, `insert`만 쓰면 두 번째 실행에서 키가 겹쳐 실패한다. [ADR](../adr/0011-flyway.md) |
 | 제약 | 필수 여부, 길이, 유니크, 외래 키를 SQL에도 만든다. 가격이나 난이도처럼 범위가 있는 값과 URL에는 `check`도 붙인다. 환불 규정처럼 긴 글은 `text`로 만들고 길이는 요청 DTO에서만 검증한다. 중복되면 안 되는 값은 저장하기 전에 Service에서도 확인한다 | 동시에 들어온 요청은 DB만 막을 수 있고, 무엇이 중복됐는지는 Service만 알려 줄 수 있다. [ADR](../adr/0058-db-constraints.md) |
-| 인덱스 | 외래 키 컬럼과, 계속 늘어나는 목록의 기본 정렬(예: 수업의 `(starts_at, id)`)에 만든다. 그 밖의 인덱스는 느린 것이 확인된 뒤 [DB 성능 관리와 캐시](https://app.notion.com/p/DB-445f42243511818aa310d374cf53889b)에 따라 추가한다. URL처럼 긴 값에 거는 유니크는 `md5(…)`로 만든다 | PostgreSQL은 외래 키에 인덱스를 만들어 주지 않고, 인덱스에 너무 긴 값을 넣으면 오류를 낸다. [ADR](../adr/0058-db-constraints.md) |
+| 인덱스 | 외래 키 컬럼과, 계속 늘어나는 목록의 기본 정렬(예: 수업의 `(starts_at, id)`)에 만든다. 그 밖의 인덱스는 느린 것이 확인된 뒤 [DB 성능 관리와 캐시](https://app.notion.com/p/DB-445f42243511818aa310d374cf53889b)에 따라 추가한다. 2,000자까지 받는 URL처럼 긴 값에 거는 유니크는 `md5(…)`로 만든다 | PostgreSQL은 외래 키에 인덱스를 만들어 주지 않고, 인덱스에 너무 긴 값을 넣으면 오류를 낸다. [ADR](../adr/0058-db-constraints.md) |
 | 시각 | Java는 `LocalDateTime`, DB는 `timestamp`로 한국 시각을 저장한다. 현재 시각은 Service에서 `LocalDateTime.now(clock)`으로 한 번만 구해 엔티티와 조회 조건에 넘긴다. SQL 파일에서는 현재 시각을 `now() at time zone 'Asia/Seoul'`로 쓴다 | 타입이나 시간대를 섞으면 9시간 틀린 값이 오류 없이 저장된다. [ADR](../adr/0002-korean-time.md) |
 | 정해진 종류 | enum으로 만들고 `@Enumerated(EnumType.STRING)`으로 저장한다. 장르처럼 운영자가 추가할 수 있는 종류는 테이블로 만든다 | 숫자로 저장하면 enum에 값을 추가했을 때 저장된 데이터의 뜻이 바뀐다. [ADR](../adr/0030-enum-string.md) |
 | 연관관계 | 외래 키가 있는 쪽에 `@ManyToOne(fetch = FetchType.LAZY)`만 둔다. 다대다는 `LessonDancer`처럼 중간 엔티티를 만들고, 연결된 목록을 바꿀 때는 그 중간 엔티티를 모두 지우고 다시 저장한다 | 조회가 언제 실행되는지 코드에서 보인다. [ADR](../adr/0033-many-to-one.md) |
 | 생성과 수정 | `Lesson.create(…)`로 만들고 `lesson.reschedule(startsAt, endsAt)`처럼 하는 일을 나타내는 메서드로 바꾼다. 함께 바뀌는 값은 한 메서드에서 받아 검증한다. 조회한 엔티티의 값을 바꾸면 자동으로 저장되므로 `save()`는 새로 만들 때만 호출한다 | `create`의 값을 하나라도 빠뜨리면 컴파일되지 않고, 조건에 맞지 않는 값이 저장되지 않는다. [ADR](../adr/0029-entity-create.md) |
+| 바뀌기 전 값 | 바로 전 값만 필요하면 같은 테이블의 `previous…` 컬럼에 하나만 남긴다. 값이 있으면 바뀐 것으로 보므로, 바로 전 값으로 되돌리면 비운다. 변경 기록 테이블은 그 기록을 읽는 기능을 만들 때 추가한다 | 읽는 기능이 없는 기록을 저장하지 않는다. [ADR](../adr/0071-lesson-previous-values.md) |
+| 경우에 따라 다른 곳에서 읽는 값 | 어디에서 읽을지는 엔티티의 메서드 한 곳에서 정한다. 예: 환불 규정은 학원이 연 수업이면 `studios`, 댄서가 연 수업이면 `lessons`에서 읽는다 | 화면마다 따로 판단하면 한 곳에서 다른 값이 나온다. [ADR](../adr/0072-lesson-host.md) |
 | 수업의 상태 | 종료 여부는 저장하지 않고 `Lesson.statusAt(now)`로 판단한다. 목록에서 수업을 거르는 조건은 `LessonConditions`에만 작성하고, `statusAt`과 결과가 같은지 `LessonConditionsTest`로 확인한다 | 종료 여부를 컬럼에 저장하면, 그 값을 바꾸기 전까지 이미 시작한 수업이 신청 가능으로 보인다. [ADR](../adr/0026-computed-status.md) |
-| 수업의 변경 기록 | 강사나 시간을 바꾸면 바로 전 값은 수업의 `previous…` 컬럼에, 바뀐 내용은 `lesson_changes`에 남긴다. 수업은 SQL로 직접 고치지 않고 `/admin` API로만 고친다 | 카드에는 바로 전 값이, 알림에는 저장할 때마다 바뀐 내용이 필요하다. SQL로 고치면 둘 다 남지 않는다. [ADR](../adr/0060-lesson-change.md) |
 
 ### 조회
 
@@ -33,7 +34,7 @@ notion: https://app.notion.com/p/445f4224351181ebb635c6eb2323b5b6
 | 연관된 데이터 | 연관된 데이터가 하나면 `@EntityGraph`나 `fetchJoin()`으로 함께 조회하고, 여러 개면 목록의 ID를 모아 연관 데이터를 한 번에 조회한다. 반복문 안에서 조회하지 않는다. 하나씩 따로 저장해야 하는 `Job`은 예외다. | 목록이 길어져도 쿼리 수가 늘지 않는다. [ADR](../adr/0034-n-plus-one.md) |
 | 정렬 | 목록은 항상 정렬하고, 마지막 기준은 `id`처럼 그 목록 안에서 겹치지 않는 값으로 한다. 예: `findAllByStudioIdOrderByStartsAtAscIdAsc`. 운영자용 목록은 기획에 정한 순서가 없으면 최근에 등록한 순서(`id desc`)로 한다 | 정렬이 없거나 정렬 기준의 값이 같은 행이 있으면 PostgreSQL은 데이터를 고친 뒤 순서를 바꿔 돌려준다. [ADR](../adr/0046-offset-page.md) |
 | 전체 개수 | 목록과 개수 쿼리가 같은 `matches(…)`를 쓴다. 다른 테이블의 값으로 거르는 조건은 `join` 대신 `in` 서브쿼리로 쓴다 | `join`하면 장르가 둘인 수업이 두 번 세어져 `수업 N개 보기`의 수가 실제 목록보다 커진다. [ADR](../adr/0046-offset-page.md) |
-| 이름 검색 | `search_text` 컬럼을 `SearchText.normalize(keyword)`와 `LIKE`로 비교한다. 이 컬럼은 이름이 바뀌면 PostgreSQL이 다시 계산하므로 Java에서 채우지 않는다 | 대소문자와 띄어쓰기가 달라도 찾는다. [ADR](../adr/0035-search-like.md) |
+| 이름 검색 | 검색어를 띄어쓰기로 나눠 말마다 `SearchText.normalize`로 바꾸고, `search_text` 컬럼과 `LIKE`로 비교한다. `normalize`는 `search_text`를 만드는 식과 똑같이 공백과 작은따옴표(`'`, `‘`, `’`)를 지우고 소문자로 바꾼다. 말마다 찾을 이름 중 하나에 있으면 맞는 것으로 보고, 모든 말이 맞는 것만 찾는다. 말마다 맞은 이름이 달라도 된다. 어느 이름에서 찾을지는 기획 명세를 따른다. 화면에 나오지 않는 다른 표기는 `search_alias`에 적는다. 예: 화면의 이름이 `Tate McRae`면 `테이트 맥레이`를 적는다. `search_text`는 이름이 바뀌면 PostgreSQL이 다시 계산하므로 Java에서 채우지 않는다 | 대소문자와 띄어쓰기가 달라도 찾고, `에스파 위플래시`와 `위플래시 에스파`의 결과가 같다. [ADR](../adr/0035-search-like.md) |
 
 ### 동시 수정과 삭제
 
@@ -59,7 +60,7 @@ create table wishes (
   updated_at timestamp not null default (now() at time zone 'Asia/Seoul'),
   constraint uk_wishes_member_lesson unique (member_id, lesson_id),
   constraint fk_wishes_member foreign key (member_id) references members (id) on delete cascade,
-  constraint fk_wishes_lesson foreign key (lesson_id) references lessons (id) on delete cascade
+  constraint fk_wishes_lesson foreign key (lesson_id) references lessons (id) -- 찜이 있는 수업을 실수로 지우지 못하게 cascade를 붙이지 않는다
 );
 create index idx_wishes_lesson_id on wishes (lesson_id); -- member_id는 유니크 제약의 첫 컬럼이라 이미 인덱스가 있다
 ```
@@ -98,21 +99,21 @@ public class Wish extends BaseTimeEntity {
 private static BooleanExpression[] matches(SearchLessonRequest request, List<Long> genreIds, LocalDateTime now) {
     return new BooleanExpression[] {
         LessonConditions.isUpcoming(lesson, now), // 삭제하지 않았고 아직 시작하지 않은 수업
-        isInRegion(request.regionId()),
+        isInRegions(request.regionIds()),
         request.openOnly() ? LessonConditions.isOpen(lesson, now) : null,
         // 나머지 조건도 한 줄씩 추가한다
     };
 }
 
-private static @Nullable BooleanExpression isInRegion(@Nullable Long regionId) {
-    if (regionId == null) {
+/** 고른 지역 중 하나에만 맞아도 된다. */
+private static @Nullable BooleanExpression isInRegions(List<Long> regionIds) {
+    if (regionIds.isEmpty()) {
         return null;
     }
     return lesson.studio.id.in(
             JPAExpressions.select(studio.id)
                     .from(studio)
-                    .join(studio.region, region)
-                    .where(region.id.eq(regionId).or(region.parent.id.eq(regionId))));
+                    .where(studio.region.id.in(regionIds)));
 }
 ```
 

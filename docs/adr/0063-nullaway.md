@@ -7,7 +7,7 @@ notion: https://app.notion.com/p/446f4224351181b4b5f5f4f329bb68af
 
 ## 배경
 
-[값이 없을 수 있으면 `@Nullable`을 붙이기로](0020-nullable.md) 했지만, `@Nullable`인 값을 확인하지 않고 써도 컴파일은 성공한다. 곡이 없는 수업에서 `lesson.getSong().getTitleKo()`를 호출하면 그 요청이 500으로 응답한다. NullAway(`@Nullable`인 값을 확인하지 않고 쓰는 코드를 컴파일할 때 막는 도구)는 이미 쓰고 있는 Error Prone에 추가하는 검사다. 이 검사를 켤지, 켠다면 어느 코드에 켤지 정해야 했다.
+[값이 없을 수 있으면 `@Nullable`을 붙이기로](0020-nullable.md) 했지만, `@Nullable`인 값을 확인하지 않고 써도 컴파일은 성공한다. 곡이 없는 수업에서 `lesson.getSong().getTitle()`을 호출하면 그 요청이 500으로 응답한다. NullAway(`@Nullable`인 값을 확인하지 않고 쓰는 코드를 컴파일할 때 막는 도구)는 이미 쓰고 있는 Error Prone에 추가하는 검사다. 이 검사를 켤지, 켠다면 어느 코드에 켤지 정해야 했다.
 
 판단 기준: 잘못된 코드를 실제로 막는지, 올바른 코드를 얼마나 막는지, 고칠 코드의 양, 컴파일 시간
 

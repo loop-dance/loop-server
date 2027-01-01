@@ -1,5 +1,5 @@
 ---
-date: 2026-12-30
+date: 2027-01-01
 notion: https://app.notion.com/p/446f422435118156affedbb6afa2f407
 ---
 
@@ -21,7 +21,7 @@ JSON 본문의 문자열은 모두 DTO에 담기기 전에 공통 코드(`Trimme
 
 검증은 그다음에 한다. 필수 입력란에 공백만 넣은 요청은 `null`이 되어 거절되고, 선택 입력란을 비운 요청은 `null`로 저장된다.
 
-URL의 `?` 뒤에 오는 검색 조건은 JSON이 아니어서 이 코드를 거치지 않는다. 검색 조건은 record 하나로 받고, 생성자에서 검색어를 `SearchText.normalize`로 바꾸고 빠진 조건에 기본값을 넣는다. 견본은 `SearchLessonRequest`다.
+URL의 `?` 뒤에 오는 검색 조건은 JSON이 아니어서 이 코드를 거치지 않는다. 검색 조건은 record 하나로 받고, 생성자에서 검색어를 [띄어쓰기로 나눠](0035-search-like.md) 말마다 `SearchText.normalize`로 바꾸고 빠진 조건에 기본값을 넣는다.
 
 ## 후보 비교
 
