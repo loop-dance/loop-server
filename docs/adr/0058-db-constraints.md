@@ -73,4 +73,4 @@ Service의 확인도 그대로 둔다. DB만 중복을 막으면 웹이 받는 `
 
 - [PostgreSQL: 제약](https://www.postgresql.org/docs/18/ddl-constraints.html)
 - [형식은 DTO, 업무 조건은 엔티티와 Service에서 검증한다](0024-validation.md)
-- [수업만 삭제 표시를 남기고 나머지는 실제로 지운다](0028-delete.md)
+- [삭제한 뒤에도 보여 줄 데이터만 남기고 나머지는 지운다](0028-delete.md)

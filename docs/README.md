@@ -8,6 +8,8 @@
 | `adr/` | 왜 그렇게 정했나? | 새 ADR을 쓰고 이전 파일은 지운다. 이전 내용은 Git 기록에서 본다 |
 | `learning/` | 어떻게 동작하나? | 틀린 곳을 고친다 |
 
+여기에는 어떤 기능을 만들든 똑같이 따를 코드 작성법과 그 이유만 쓴다. 기획이 바뀌면 함께 바뀔 문장은 쓰지 않는다. 정책, 화면에 보여 줄 것, 공개 범위는 기획 명세에, 주고받을 값은 API 명세에, 테이블과 컬럼은 ERD에 있다. 표준에 나오는 수업이나 찜은 코드의 모양을 보여 주는 예시이므로, 기능은 명세를 보고 만든다. 수업을 저장하는 방법처럼 ADR에서 고른 것은 예시가 아니라 따를 결정이다.
+
 기능 명세에는 표준의 내용을 옮겨 적지 않고 따르는 표준을 링크한다. 이유가 중요한 선택이면 ADR도 링크한다. 표준과 코드가 다르면 어느 쪽이 맞는지 정하고 같은 PR에서 맞춘다.
 
 ## 문서를 바꿀 때
@@ -76,7 +78,7 @@ node .agents/skills/loop-decision/scripts/docs.mjs check
 - 0025 [이름은 값의 종류가 보이게 짓는다](adr/0025-name-form.md)
 - 0026 [수업 종료 여부는 저장하지 않고 계산한다](adr/0026-computed-status.md)
 - 0027 [동시에 수정하면 나중에 저장한 쪽을 거절한다](adr/0027-concurrency.md)
-- 0028 [수업만 삭제 표시를 남기고 나머지는 실제로 지운다](adr/0028-delete.md)
+- 0028 [삭제한 뒤에도 보여 줄 데이터만 남기고 나머지는 지운다](adr/0028-delete.md)
 - 0029 [엔티티는 create로 만들고 setter를 두지 않는다](adr/0029-entity-create.md)
 - 0030 [정해진 종류는 enum을 문자열로 저장한다](adr/0030-enum-string.md)
 - 0031 [기본 키는 DB가 만드는 숫자로 한다](adr/0031-identity-key.md)
@@ -113,11 +115,10 @@ node .agents/skills/loop-decision/scripts/docs.mjs check
 - 0063 [`@Nullable`인 값을 확인하지 않으면 NullAway로 컴파일을 막는다](adr/0063-nullaway.md)
 - 0064 [디스크는 CloudWatch Agent로, 인증서는 GitHub Actions로 확인한다](adr/0064-disk-and-cert.md)
 - 0065 [이미지는 서버가 받아 S3에 올리고 CloudFront로 보여 준다](adr/0065-image-upload.md)
-- 0066 [알림톡은 1/15 공개 뒤에 붙이자고 제안한다](adr/0066-notification-channel.md)
 - 0067 [실제 발송은 dev에서 팀원에게만 보내 확인한다](adr/0067-send-check.md)
 - 0068 [수업은 `/admin` API로만 입력하고 관리자 페이지는 나중에 만든다](adr/0068-admin-page.md)
 - 0069 [Action은 잠그고, 취약점 검사는 GitHub 기본 설정으로 켠다](adr/0069-github-security.md)
-- 0070 [검색 조건에는 시작하지 않은 수업이 있는 항목만 보여 준다](adr/0070-filter-options.md)
+- 0070 [검색 조건의 항목은 서버가 골라서 준다](adr/0070-filter-options.md)
 - 0071 [수업에는 바로 전 값만 남긴다](adr/0071-lesson-previous-values.md)
 - 0072 [댄서가 연 수업은 수업에 연 댄서를 적는다](adr/0072-lesson-host.md)
 

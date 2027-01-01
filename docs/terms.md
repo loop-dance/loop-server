@@ -5,7 +5,7 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 
 # 용어표
 
-기획 용어를 코드, DB, API에서 어떤 이름으로 쓰는지 정리한 표다. 이름의 형식은 [네이밍 규칙](standards/naming.md)을 따른다.
+기획 용어를 코드, DB, API에서 어떤 이름으로 쓰는지 정리한 표다. 뜻에는 비슷한 이름을 구분하는 데 필요한 것만 적고, 정책은 기획 명세에서 본다. 이름의 형식은 [네이밍 규칙](standards/naming.md)을 따른다.
 
 ## 결정
 
@@ -23,15 +23,15 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 | 수업(한 회차) | `lesson` | 같은 수업이라도 날짜와 시각이 다르면 따로 등록한다 |
 | 곡 | `song` | |
 | 댄서(강사) | `dancer` | 기획서의 '강사'와 '댄서'를 모두 `dancer`로 쓴다 |
-| 학원 | `studio` | |
-| 지역 | `region` | |
+| 학원 | `studio` | 수업이 열리는 곳. 학원이 아닌 연습실도 `studio`로 쓴다 |
+| 지역 | `region` | 구 하나. 시·도는 `sido`에 적는다 |
 | 장르 | `genre` | |
-| 쿠폰 | `coupon` | 자세한 내용은 기획에서 정하는 중이다 |
+| 쿠폰 | `coupon` | |
 | 배너 | `banner` | |
 | 회원 | `member` | |
 | 로그인, 회원가입 | `auth` | 회원 정보 조회와 회원 탈퇴 코드는 `member` 패키지에 둔다 |
 | 찜(수업) | `wish` | |
-| 찜(곡) | `songWish` | 1/15 공개 범위에는 없다 |
+| 찜(곡) | `songWish` | |
 | 알림 | `notification` | |
 
 ## 수업의 상태
@@ -39,12 +39,12 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 | 기획 | 코드 | 뜻 |
 | --- | --- | --- |
 | 신청 가능 | `open` | 삭제, 종료, 휴강, 마감 중 어느 것도 아닌 수업 |
-| 삭제 | `deleted` | 운영자가 잘못 등록했거나 두 번 등록해서 지운 수업. 열리지 않게 된 수업은 삭제하지 않고 휴강으로 바꾼다 |
+| 삭제 | `deleted` | 행을 지우지 않고 감춘 수업(`deletedAt`). 열리지 않게 된 수업은 삭제가 아니라 휴강이다 |
 | 종료 | `ended` | 시작 시각이 된 수업. 진행 중인 수업도 종료다. 끝나는 시각(`endsAt`)과는 관계없다 |
 | 휴강 | `canceled` | |
 | 마감 | `closed` | 수업의 인원이 모두 찬 것 |
-| 대강 | `substituted` | |
-| 시간 변경 | `rescheduled` | |
+| 대강 | `substituted` | 강사가 바뀐 수업 |
+| 시간 변경 | `rescheduled` | 날짜만 바뀐 수업도 시간 변경이다 |
 | 이전 강사 | `previousDancerNames` | 대강으로 바뀌기 전의 댄서 이름 |
 | 이전 시간 | `previousStartsAt`, `previousEndsAt` | |
 | 이전 장소 | `previousStudioName` | 장소가 바뀌기 전의 학원 이름 |
@@ -55,10 +55,10 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 | --- | --- | --- |
 | 연 댄서 | `hostDancer` | 수업을 직접 연 댄서. 비어 있으면 학원이 연 수업이다. 수업을 하는 댄서(`dancers`)와 다를 수 있다 |
 | 시작 시각, 끝나는 시각 | `startsAt`, `endsAt` | |
-| 정보 확인 시각 | `checkedAt` | 운영자가 학원 공지를 확인한 시각. 데이터를 수정한 시각(`updatedAt`)이 아니다 |
+| 정보 확인 시각 | `checkedAt` | 운영자가 수업의 공지를 확인한 시각. 데이터를 수정한 시각(`updatedAt`)이 아니다 |
 | 난이도 | `difficulty` | 1부터 5까지의 숫자. 화면의 Lv.1부터 Lv.5까지와 같다 |
 | 가격(수강료) | `price` | |
-| 신청 주소 | `applyUrl` | 학원의 신청 페이지 URL. 학원의 위치가 아니다 |
+| 신청 주소 | `applyUrl` | 신청 페이지 URL. 수업이 열리는 위치가 아니다 |
 | 신청 방법 | `applyType` | 온라인 신청(`ONLINE`), 현장 접수만(`ONSITE`). 둘 다 받으면 `ONLINE`이다 |
 | 현장 접수 방법, 시간, 결제 방법 | `onsiteMethod`, `onsiteTime`, `onsitePayment` | |
 | 시트 클래스 ID | `sheetCode` | 구글 시트에서 수업을 구분하는 값 |
@@ -103,9 +103,9 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 | 기획 | 코드 | 뜻 |
 | --- | --- | --- |
 | 검색어 | `keyword` | |
-| 시간대 | `timeSlot` | 오전(`MORNING`, 12시 전), 오후(`AFTERNOON`, 12시~18시 전), 저녁(`EVENING`, 18시 이후). 수업의 시작 시각으로 나눈다 |
+| 시간대 | `timeSlot` | 오전(`MORNING`), 오후(`AFTERNOON`), 저녁(`EVENING`) |
 | 정렬 | `sort` | 빠른 일정순(`EARLIEST`), 낮은 가격순(`LOWEST_PRICE`) |
-| 표시 순서 | `displayOrder` | 운영자가 정한 순서. 장르, 지역, 배너에 쓴다 |
+| 표시 순서 | `displayOrder` | 운영자가 정한 순서. 장르와 지역에 쓴다 |
 | 신청 가능한 수업만 | `openOnly` | |
 | 전체 개수 | `totalCount` | |
 | 찜 여부 | `wished` | |
