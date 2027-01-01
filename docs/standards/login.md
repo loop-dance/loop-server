@@ -52,12 +52,12 @@ notion: https://app.notion.com/p/445f4224351181a9ad1bdd2df9a54bdb
 
 처음 온 사람
 웹 → 카카오        로그인하고 인가 코드를 받는다
-웹 → 서버          POST /auth/kakao { code, redirectUri }  → 200 { "status": 200, "data": { "signupRequired": true } }
+웹 → 서버          POST /auth/kakao { code, redirectUri }  → 200 { "status": 200, "code": "SUCCESS", "message": "요청이 성공하였습니다.", "data": { "signupRequired": true } }
 웹                 약관 화면
-웹 → 서버          POST /auth/signup                       → 204, 로그인됨
+웹 → 서버          POST /auth/signup                       → 200 { "status": 200, "code": "SUCCESS", "message": "요청이 성공하였습니다.", "data": null }, 로그인됨
 
 이미 가입한 사람
-웹 → 서버          POST /auth/kakao { code, redirectUri }  → 200 { "status": 200, "data": { "signupRequired": false } }, 로그인됨
+웹 → 서버          POST /auth/kakao { code, redirectUri }  → 200 { "status": 200, "code": "SUCCESS", "message": "요청이 성공하였습니다.", "data": { "signupRequired": false } }, 로그인됨
 
 로그인한 채 다시 온 사람
 웹 → 서버          GET /members/me                         → 200, 로그인이 다시 30일로 늘어남

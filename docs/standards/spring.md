@@ -53,9 +53,8 @@ notion: https://app.notion.com/p/445f4224351181ae8b10ebc87991f91a
 // domain/wish/controller/WishController.java
 @Operation(
         summary = "찜하기",
-        description = "이미 찜했으면 그대로 204. 없거나 삭제한 수업은 LESSON_NOT_FOUND, 마감된 수업은 LESSON_CLOSED, 휴강된 수업은 LESSON_CANCELED, 종료된 수업은 LESSON_ENDED")
+        description = "이미 찜했으면 그대로 200. 없거나 삭제한 수업은 LESSON_NOT_FOUND, 마감된 수업은 LESSON_CLOSED, 휴강된 수업은 LESSON_CANCELED, 종료된 수업은 LESSON_ENDED")
 @PutMapping("/lessons/{lessonId}/wish")
-@ResponseStatus(HttpStatus.NO_CONTENT)
 public void createWish(@AuthenticationPrincipal LoginMember member, @PathVariable Long lessonId) {
     wishService.createWish(member.memberId(), lessonId);
 }

@@ -54,7 +54,7 @@ node .agents/skills/loop-decision/scripts/docs.mjs check
 - 0003 [테스트는 실제 PostgreSQL로 실행한다](adr/0003-real-postgresql-tests.md)
 - 0004 [테스트 도구는 Spring Boot 기본 도구를 사용한다](adr/0004-test-tools.md)
 - 0005 [CloudWatch와 Sentry로 장애를 감지한다](adr/0005-cloudwatch-and-sentry.md)
-- 0006 [응답은 status와 data로 감싼다](adr/0006-wrapped-response.md)
+- 0006 [응답은 status, code, message, data로 감싼다](adr/0006-wrapped-response.md)
 - 0007 [로그인은 JWT 쿠키 하나로 유지한다](adr/0007-login-jwt-cookie.md)
 - 0008 [업무 용어는 용어표의 영문 이름으로 통일한다](adr/0008-shared-glossary.md)
 - 0009 [후속 작업은 DB에 저장하고 Job이 처리한다](adr/0009-db-and-job.md)

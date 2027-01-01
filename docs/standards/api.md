@@ -1,5 +1,5 @@
 ---
-date: 2026-12-31
+date: 2027-01-02
 notion: https://app.notion.com/p/445f4224351181f09ebee0d6906b2bb4
 ---
 
@@ -25,8 +25,8 @@ notion: https://app.notion.com/p/445f4224351181f09ebee0d6906b2bb4
 
 | 항목 | 결정 | 이유 |
 | --- | --- | --- |
-| 형식 | `{ "status": 200, "data": { … } }`로 감싼다. 감싸는 일은 공통 코드가 하므로 Controller는 `data`에 들어갈 record만 반환하고, 상태 코드는 `@ResponseStatus`로 정한다 | 모든 응답의 형식이 같다. [ADR](../adr/0006-wrapped-response.md) |
-| 상태 코드 | 조회는 200, 등록은 201과 새 ID `{ "id": 1 }`, 수정·삭제·상태 변경은 본문 없이 204로 응답한다. 로그인 API의 응답은 [로그인](login.md)에 따로 있다 | 저장된 데이터는 조회 API에서만 돌려줘 응답 형식을 한 곳에서 관리한다. [ADR](../adr/0048-status-and-code.md) |
+| 형식 | `{ "status": 200, "code": "SUCCESS", "message": "요청이 성공하였습니다.", "data": { … } }`로 감싼다. 성공 `code`는 `SUCCESS`, `message`는 `요청이 성공하였습니다.`로 통일한다. 돌려줄 데이터가 없으면 `data`는 `null`이다. 감싸는 일은 공통 코드가 하므로 Controller는 `data`에 들어갈 record만 반환하고, 상태 코드는 `@ResponseStatus`로 정한다 | 모든 응답의 형식이 같다. [ADR](../adr/0006-wrapped-response.md) |
+| 상태 코드 | 조회는 200, 등록은 201과 새 ID `{ "id": 1 }`, 수정·삭제·상태 변경은 200과 공통 성공 본문(`data: null`)으로 응답한다. 204는 사용하지 않는다. 로그인 API의 응답은 [로그인](login.md)에 따로 있다 | 저장된 데이터는 조회 API에서만 돌려줘 응답 형식을 한 곳에서 관리한다. [ADR](../adr/0048-status-and-code.md) |
 | 목록 | `{ "lessons": […] }`처럼 목록 배열에 이름을 붙인다. 계속 늘어나는 목록은 `PageParams`로 `page`(0부터 10000까지)와 `size`(기본 20, 최대 100)를 받고 `page`, `size`, `totalCount`, `hasNext`를 함께 돌려준다. 장르나 한 회원의 찜처럼 개수가 적은 목록은 한 번에 모두 주고, 정렬을 바꾸거나 일부만 골라 보여 주는 일은 웹이 한다. 운영자용 목록에도 같은 규칙을 적용한다. 예: `GET /admin/studios?keyword=성수&page=0` | 목록 API가 모두 같은 형식이 된다. [ADR](../adr/0046-offset-page.md) |
 | 검색 조건의 항목 | 지역, 장르, 난이도, 가격, 시간대처럼 회원이 고르는 항목은 서버가 골라서 준다. 삭제하지 않았고 아직 시작하지 않은 수업이 하나라도 있는 항목만 주고, 휴강·마감된 수업도 센다. 회원이 지금 고른 다른 조건은 따지지 않는다. 견본은 `GET /genres`다 | 항목을 눌렀는데 볼 수업이 없는 일을 줄인다. 웹은 수업을 한 페이지씩만 받아 전체를 알 수 없다. [ADR](../adr/0070-filter-options.md) |
 | 필드 | 값이 없어도 필드를 빼지 않고 `null`을, 목록이면 `[]`를 준다. 다른 자원의 값은 `"song": { "id": 1 }`처럼 묶는다. 수정 화면을 채우는 응답만 요청과 같은 `"songId": 1`로 준다. 시각은 `2027-01-16T19:30:00+09:00`, 날짜는 `2027-01-16`으로 준다 | 웹이 필드가 있는지 확인하지 않아도 되고, 브라우저의 시간대와 관계없이 같은 시각이 보인다. [시각](../adr/0002-korean-time.md) |
@@ -47,6 +47,8 @@ notion: https://app.notion.com/p/445f4224351181f09ebee0d6906b2bb4
 GET /lessons?page=0&size=20  → 200
 {
   "status": 200,
+  "code": "SUCCESS",
+  "message": "요청이 성공하였습니다.",
   "data": {
     "lessons": [ { "id": 1, "startsAt": "2027-01-16T19:30:00+09:00", "song": null, "wished": false, … } ],
     "page": 0, "size": 20, "totalCount": 57, "hasNext": true
