@@ -32,7 +32,7 @@ notion: https://app.notion.com/p/445f4224351181a9ad1bdd2df9a54bdb
 | --- | --- | --- |
 | 로그인 정보 | 회원 ID와 역할을 담은 JWT(서버가 서명해 내용을 바꾸면 알 수 있는 토큰) 하나를 쿠키로 준다. refresh token(로그인 토큰을 새로 발급받을 때 쓰는 토큰)은 쓰지 않는다. 로그아웃하면 서버가 쿠키를 지운다 | 로그인 정보를 저장할 테이블과, 토큰을 재발급받는 웹 코드가 필요 없다. [ADR](../adr/0007-login-jwt-cookie.md), [쿠키를 확인하는 코드](../adr/0061-login-filter.md) |
 | 유지 기간 | 회원이 마지막으로 접속한 때부터 센다. 기간은 기능명세서를 따른다. 웹이 접속할 때마다 `GET /members/me`를 호출하면 서버가 쿠키를 새로 준다 | 가끔 접속하는 사용자도 로그인이 유지된다. [ADR](../adr/0007-login-jwt-cookie.md) |
-| 쿠키와 주소 | 쿠키에 `HttpOnly`, `Secure`, `SameSite=Lax`를 붙인다. 웹과 서버는 `loop.com`과 `api.loop.com`처럼 같은 도메인 아래에 두고, `WEB_ORIGINS`(서버가 요청을 허용할 웹 주소를 적는 환경변수)에는 우리 웹의 주소만 정확히 적는다. GET API에서는 데이터를 바꾸지 않는다 | 웹 코드가 토큰을 읽지 못하고, 다른 사이트가 사용자 몰래 보낸 요청이 거절된다. [ADR](../adr/0051-cookie-and-csrf.md) |
+| 쿠키와 주소 | 로그인 쿠키와 가입용 쿠키에 `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`를 붙이고 `Domain`은 넣지 않는다. 쿠키를 지울 때도 같은 값을 쓴다. 웹은 서버를 직접 부르지 않고 웹 주소의 `/api`로 부른다. 웹을 배포한 Vercel이 `/api`를 떼고 서버로 넘긴다. 예: `loop.com/api/lessons` → 서버의 `/lessons`. `WEB_ORIGINS`(서버가 요청을 허용할 웹 주소를 적는 환경변수)에는 우리 웹의 주소만 정확히 적는다. GET API에서는 데이터를 바꾸지 않는다 | 브라우저에는 웹과 서버가 같은 주소로 보여, 도메인을 사기 전에도 쿠키가 붙는다. `Path`를 빠뜨리면 `/api/auth`에서 받은 쿠키가 `/api/members/me`에는 붙지 않아, 로그인했는데도 401이 된다. 웹 코드가 토큰을 읽지 못하고, 다른 사이트가 사용자 몰래 보낸 요청이 거절된다. [ADR](../adr/0051-cookie-and-csrf.md) |
 | 웹에서 할 일 | 모든 요청에 `credentials: "include"`를 붙인다. 로그인이 필요하거나 응답에 찜 여부가 들어 있는 요청은 SSR(웹 서버에서 화면을 만드는 방식)을 하는 웹 서버가 아니라 브라우저에서 보낸다 | 우리 서버가 준 쿠키는 브라우저에만 저장되어, 웹 서버가 보내는 요청에는 붙지 않는다. [ADR](../adr/0051-cookie-and-csrf.md) |
 | `LOGIN_SECRET` | 로그인 JWT에 서명하는 비밀값이다. 32자 이상으로 하고 `dev`와 `prod`에서 다른 값을 쓴다. `LOGIN_SECRET`이 유출되면 새 값으로 바꾼다. `LOGIN_SECRET`을 바꾸면 모든 회원이 다시 로그인해야 한다 | `LOGIN_SECRET`을 아는 사람은 어느 회원의 로그인 토큰이든 만들 수 있다. 특정 회원만 로그아웃시킬 수는 없다. [ADR](../adr/0007-login-jwt-cookie.md) |
 
@@ -40,7 +40,7 @@ notion: https://app.notion.com/p/445f4224351181a9ad1bdd2df9a54bdb
 
 | 항목 | 결정 | 이유 |
 | --- | --- | --- |
-| 웹 개발자 | 웹 개발자는 자기 PC에서 띄운 웹 개발 서버의 프록시(요청을 대신 전달하는 기능)를 거쳐 `dev` 서버를 호출하고, Chrome을 쓴다. `dev` 서버의 `WEB_ORIGINS`에 `http://localhost:3000`을 추가한다 | `localhost`에서 연 웹이 `dev` 서버를 직접 호출하면 브라우저가 쿠키를 보내지 않는다. 프록시를 거쳐도 요청의 `Origin` 헤더에는 `localhost:3000`이 남아, `WEB_ORIGINS`에 이 주소가 없으면 서버가 403으로 거절한다. Safari는 `http`에서 `Secure` 쿠키를 저장하지 않는다. [ADR](../adr/0051-cookie-and-csrf.md) |
+| 웹 개발자 | 웹 개발자는 자기 PC에서 띄운 웹 개발 서버가 `/api`를 `dev` 서버로 넘기게(프록시) 설정하고, Chrome을 쓴다. `dev` 서버의 `WEB_ORIGINS`에 `http://localhost:3000`을 추가한다 | `localhost`에서 연 웹이 `dev` 서버를 직접 호출하면 브라우저가 쿠키를 보내지 않는다. 프록시를 거쳐도 요청의 `Origin` 헤더에는 `localhost:3000`이 남아, `WEB_ORIGINS`에 이 주소가 없으면 서버가 403으로 거절한다. Safari는 `http`에서 `Secure` 쿠키를 저장하지 않는다. [ADR](../adr/0051-cookie-and-csrf.md) |
 | 서버 개발자 | `POST /auth/local/{memberId}/{role}`로 카카오 없이 로그인한다. 이 API는 로컬에서만 있다 | 카카오 키가 없어도 개발할 수 있다. 서버에 올리는 jar에는 이 API를 켜는 설정이 없다. [ADR](../adr/0052-kakao-code.md) |
 
 ## 아직 정하지 않은 것
