@@ -34,7 +34,7 @@ notion: https://app.notion.com/p/445f4224351181ebb635c6eb2323b5b6
 | 연관된 데이터 | 연관된 데이터가 하나면 `@EntityGraph`나 `fetchJoin()`으로 함께 조회하고, 여러 개면 목록의 ID를 모아 연관 데이터를 한 번에 조회한다. 반복문 안에서 조회하지 않는다. 하나씩 따로 저장해야 하는 `Job`은 예외다. | 목록이 길어져도 쿼리 수가 늘지 않는다. [ADR](../adr/0034-n-plus-one.md) |
 | 정렬 | 목록은 항상 정렬하고, 마지막 기준은 `id`처럼 그 목록 안에서 겹치지 않는 값으로 한다. 예: `findAllByStudioIdOrderByStartsAtAscIdAsc`. 운영자용 목록은 기획에 정한 순서가 없으면 최근에 등록한 순서(`id desc`)로 한다 | 정렬이 없거나 정렬 기준의 값이 같은 행이 있으면 PostgreSQL은 데이터를 고친 뒤 순서를 바꿔 돌려준다. [ADR](../adr/0046-offset-page.md) |
 | 전체 개수 | 목록과 개수 쿼리가 같은 `matches(…)`를 쓴다. 다른 테이블의 값으로 거르는 조건은 `join` 대신 `in` 서브쿼리로 쓴다 | `join`하면 장르가 둘인 수업이 두 번 세어져 `수업 N개 보기`의 수가 실제 목록보다 커진다. [ADR](../adr/0046-offset-page.md) |
-| 이름 검색 | 검색어를 띄어쓰기로 나눠 말마다 `SearchText.normalize`로 바꾸고, `search_text` 컬럼과 `LIKE`로 비교한다. `normalize`는 `search_text`를 만드는 식과 똑같이 공백과 작은따옴표(`'`, `‘`, `’`)를 지우고 소문자로 바꾼다. 말마다 찾을 이름 중 하나에 있으면 맞는 것으로 보고, 모든 말이 맞는 것만 찾는다. 말마다 맞은 이름이 달라도 된다. 어느 이름에서 찾을지는 기획 명세를 따른다. 화면에 나오지 않는 다른 표기는 `search_alias`에 적는다. 예: 화면의 이름이 `Tate McRae`면 `테이트 맥레이`를 적는다. `search_text`는 이름이 바뀌면 PostgreSQL이 다시 계산하므로 Java에서 채우지 않는다 | 대소문자와 띄어쓰기가 달라도 찾고, `에스파 위플래시`와 `위플래시 에스파`의 결과가 같다. [ADR](../adr/0035-search-like.md) |
+| 이름 검색 | 검색어를 `SearchText.normalize`로 바꿔 `search_text` 컬럼과 `LIKE`로 비교한다. `normalize`는 `search_text`를 만드는 SQL의 식과 똑같이 바꿔야 한다. `search_text`는 이름이 바뀌면 PostgreSQL이 다시 계산하므로 Java에서 채우지 않는다. 여러 말로 찾는 방법과 다른 표기를 적는 방법은 ADR을, 어느 이름에서 찾을지는 기능명세서를 따른다 | 검색 도구를 추가하지 않고도 대소문자와 띄어쓰기가 다른 이름을 찾는다. [ADR](../adr/0035-search-like.md) |
 
 ### 동시 수정과 삭제
 
