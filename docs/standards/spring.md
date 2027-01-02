@@ -42,6 +42,7 @@ notion: https://app.notion.com/p/445f4224351181ae8b10ebc87991f91a
 | --- | --- | --- |
 | 누가 호출할 수 있는지 | `/admin/**`은 운영자만, 나머지는 로그인한 회원만 호출할 수 있다. 비회원에게 여는 URL만 `SecurityConfig`와 `CommonApiTest`의 목록에 추가한다 | 새 API를 만들고 목록에 추가하지 않으면 비회원은 호출할 수 없다. [ADR](../adr/0013-access-by-url.md) |
 | 회원의 데이터 | 조회·수정·삭제 조건에 로그인한 회원의 ID를 넣는다. 회원 ID를 URL이나 요청으로 받지 않는다(로컬 전용 로그인은 예외). 결과가 없으면 404로 응답한다 | ID를 바꿔 다른 회원의 데이터를 보는 것을 막는다. [ADR](../adr/0013-access-by-url.md) |
+| 탈퇴한 회원의 쿠키 | 로그인이 필요한 API는 조회만 할 때도 로그인한 회원이 DB에 있는지 확인하고, 없으면 401로 응답한다. 비회원도 쓰는 API에서는 비회원으로 본다. 탈퇴 API만 200으로 응답한다 | 다른 기기에 남은 쿠키로 접속해도 웹이 오류 화면 대신 비회원 화면을 보여 준다. [ADR](../adr/0061-login-filter.md) |
 | Swagger | Controller에 `@Tag`, 메서드에 `@Operation(summary, description)`을 붙이고 `description`에는 그 API의 Service가 던지는 오류 코드를 모두 적는다. 로그인이나 입력값 오류처럼 모든 API에서 나는 것은 적지 않는다. 필드의 뜻은 노션의 API 명세에만 적는다 | Swagger 문서의 나머지 내용은 코드에서 자동으로 만들어진다. [ADR](../adr/0049-swagger.md) |
 | 새로 도입할 때 | 라이브러리, AOP, Interceptor, 이벤트, `@Async`, 위에 없는 패키지는 코드를 쓰기 전에 이슈에 이유를 적고 다른 서버 개발자 한 명이 동의하면 쓴다. 캐시는 [DB 성능 관리와 캐시](https://app.notion.com/p/DB-445f42243511818aa310d374cf53889b)에 따라 세 명이 합의한 뒤 쓴다 | PR을 승인 없이 합치므로, 도입할지를 PR에서 논의하면 늦다. [ADR](../adr/0057-merge-without-approval.md) |
 
@@ -71,7 +72,6 @@ public void createWish(Long memberId, Long lessonId) {
     Lesson lesson = lessonRepository.findByIdAndDeletedAtIsNull(lessonId)
             .orElseThrow(() -> new BusinessException(LessonErrorCode.LESSON_NOT_FOUND));
     switch (lesson.statusAt(LocalDateTime.now(clock))) {
-        case DELETED -> throw new BusinessException(LessonErrorCode.LESSON_NOT_FOUND);
         case ENDED -> throw new BusinessException(LessonErrorCode.LESSON_ENDED);
         case CANCELED -> throw new BusinessException(LessonErrorCode.LESSON_CANCELED);
         case CLOSED -> throw new BusinessException(LessonErrorCode.LESSON_CLOSED);

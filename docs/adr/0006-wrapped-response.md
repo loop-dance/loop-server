@@ -17,7 +17,9 @@ notion: https://app.notion.com/p/445f4224351181a59602c15e5ca977f8
 
 성공 응답은 `{ status, code, message, data }`로 감싸고, 오류 응답은 `{ status, code, message, errors }`로 반환한다. 둘 다 `status`로 시작하므로 본문만 봐도 결과를 알 수 있다. 성공 `code`는 `SUCCESS`, `message`는 `요청이 성공하였습니다.`로 통일한다. 상태 코드가 HTTP 응답과 본문 두 곳에 들어가지만, 공통 코드가 실제 HTTP 상태 코드를 읽어 본문에 넣으므로 두 값이 달라지지 않는다.
 
-Controller는 `data`에 들어갈 record만 반환하고, 감싸는 일은 공통 코드(`DataResponseAdvice`)가 한다. 상태 코드가 200이 아니면 메서드에 `@ResponseStatus`를 붙인다. API마다 상태 코드가 하나로 정해져 있어 실행 중에 고를 일이 없으므로 `ResponseEntity`는 쓰지 않는다. 로그인처럼 쿠키나 헤더를 함께 보내는 API는 `HttpServletResponse`를 파라미터로 받아 쿠키나 헤더를 넣는다.
+Controller는 `data`에 들어갈 record만 반환하고, 감싸는 일은 공통 코드(`DataResponseAdvice`)가 한다. 상태 코드가 200이 아니면 메서드에 `@ResponseStatus`를 붙인다. API마다 상태 코드가 하나로 정해져 있어 실행 중에 고를 일이 없으므로 `ResponseEntity`는 쓰지 않는다.
+
+로그인처럼 쿠키나 헤더를 함께 보내는 API만 `ResponseEntity`로 반환하고, 본문에는 감싸지 않은 record를 넣는다. 돌려줄 데이터가 없으면 `ResponseEntity<Void>`로 반환한다. 이때도 공통 코드가 똑같이 감싼다. `HttpServletResponse`를 파라미터로 받으면 반환값이 없는 메서드의 응답을 Spring이 이미 끝난 것으로 보아, 공통 코드가 실행되지 않고 본문이 비어 나간다.
 
 수업 하나를 조회했을 때의 차이는 다음과 같다.
 
@@ -48,6 +50,7 @@ Controller는 `data`에 들어갈 record만 반환하고, 감싸는 일은 공�
 | --- | --- | --- |
 | **record만 반환하고 공통 코드가 감싼다** (선택) | 모든 Controller가 짧고 똑같다. 감싸는 것을 빠뜨릴 수 없다 | Controller만 봐서는 감싸진다는 것을 알 수 없다 |
 | `ResponseEntity<DataResponse<T>>`를 반환 | 상태 코드와 헤더를 코드에서 바로 정한다 | API마다 같은 코드를 반복한다. 빠뜨리면 그 API만 형식이 다르다 |
+| 쿠키를 보내는 API에서 `HttpServletResponse`를 파라미터로 받는다(이전 결정) | 다른 API처럼 record만 반환한다 | 로그아웃처럼 반환값이 없으면 본문이 비어, 성공했는데도 웹이 JSON을 읽다가 실패한다 |
 
 ### 오류 응답을 만드는 곳
 

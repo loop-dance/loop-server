@@ -5,7 +5,7 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 
 # 용어표
 
-기획 용어를 코드, DB, API에서 어떤 이름으로 쓰는지 정리한 표다. 뜻에는 비슷한 이름을 구분하는 데 필요한 것만 적고, 정책은 기획 명세에서 본다. 이름의 형식은 [네이밍 규칙](standards/naming.md)을 따른다.
+기획 용어를 코드, DB, API에서 어떤 이름으로 쓰는지 정리한 표다. 뜻에는 비슷한 이름을 구분하는 데 필요한 것만 적고, 어떻게 동작하는지는 기능명세서에서 본다. 이름의 형식은 [네이밍 규칙](standards/naming.md)을 따른다.
 
 ## 결정
 
@@ -23,7 +23,7 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 | 수업(한 회차) | `lesson` | 같은 수업이라도 날짜와 시각이 다르면 따로 등록한다 |
 | 곡 | `song` | |
 | 댄서(강사) | `dancer` | 기획서의 '강사'와 '댄서'를 모두 `dancer`로 쓴다 |
-| 학원 | `studio` | 수업이 열리는 곳. 학원이 아닌 연습실도 `studio`로 쓴다 |
+| 학원, 장소 | `studio` | 수업이 열리는 곳. 기획서의 '장소 이름'처럼 학원이 아닌 연습실도 `studio`로 쓴다 |
 | 지역 | `region` | 구 하나. 시·도는 `sido`에 적는다 |
 | 장르 | `genre` | |
 | 쿠폰 | `coupon` | |
@@ -38,8 +38,8 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 
 | 기획 | 코드 | 뜻 |
 | --- | --- | --- |
-| 신청 가능 | `open` | 삭제, 종료, 휴강, 마감 중 어느 것도 아닌 수업 |
-| 삭제 | `deleted` | 행을 지우지 않고 감춘 수업(`deletedAt`). 열리지 않게 된 수업은 삭제가 아니라 휴강이다 |
+| 신청 가능 | `open` | 종료, 휴강, 마감 중 어느 것도 아닌 수업 |
+| 삭제 | `deleted` | 행을 지우지 않고 감춘 수업(`deletedAt`). 수업의 `status` 값으로는 쓰지 않는다. 열리지 않게 된 수업은 삭제가 아니라 휴강이다 |
 | 종료 | `ended` | 시작 시각이 된 수업. 진행 중인 수업도 종료다. 끝나는 시각(`endsAt`)과는 관계없다 |
 | 휴강 | `canceled` | |
 | 마감 | `closed` | 수업의 인원이 모두 찬 것 |
@@ -53,6 +53,7 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 
 | 기획 | 코드 | 뜻 |
 | --- | --- | --- |
+| 수업 제목 | `title` | 운영자가 수업마다 입력한 제목. 수업에서 배우는 곡의 제목(`song`의 `title`)과 다르다 |
 | 연 댄서 | `hostDancer` | 수업을 직접 연 댄서. 비어 있으면 학원이 연 수업이다. 수업을 하는 댄서(`dancers`)와 다를 수 있다 |
 | 시작 시각, 끝나는 시각 | `startsAt`, `endsAt` | |
 | 정보 확인 시각 | `checkedAt` | 운영자가 수업의 공지를 확인한 시각. 데이터를 수정한 시각(`updatedAt`)이 아니다 |
@@ -85,6 +86,7 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 | --- | --- | --- |
 | 할인 방식 | `discountType` | 금액 할인(`AMOUNT`), 비율 할인(`PERCENT`) |
 | 할인 값 | `discountValue` | `AMOUNT`면 원, `PERCENT`면 % |
+| 쿠폰을 쓴 가격 | `discountedPrice` | 수강료(`price`)에서 쿠폰의 할인을 뺀 금액(원) |
 | 쓰는 방법 | `usageGuide` | |
 | 쿠폰 받기 주소 | `couponUrl` | |
 | 받을 수 있는 마지막 날 | `issueEndDate` | 쿠폰을 쓸 수 있는 마지막 날이 아니다 |
@@ -103,7 +105,7 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 | 기획 | 코드 | 뜻 |
 | --- | --- | --- |
 | 검색어 | `keyword` | |
-| 시간대 | `timeSlot` | 오전(`MORNING`), 오후(`AFTERNOON`), 저녁(`EVENING`) |
+| 시간대 | `timeFrom`, `timeTo` | 수업을 찾을 시각의 범위. 날짜 없이 `19:00`, `21:30`처럼 쓴다. 수업의 시작 시각, 끝나는 시각(`startsAt`, `endsAt`)과 다르다 |
 | 정렬 | `sort` | 빠른 일정순(`EARLIEST`), 낮은 가격순(`LOWEST_PRICE`) |
 | 표시 순서 | `displayOrder` | 운영자가 정한 순서. 장르와 지역에 쓴다 |
 | 신청 가능한 수업만 | `openOnly` | |
@@ -122,9 +124,3 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 | 카카오 회원번호 | `kakaoId` | |
 | 역할 | `role` | |
 | 약관 동의 시각 | `termsAgreedAt` | |
-
-## 아직 정하지 않은 것
-
-| 항목 | 정할 때 |
-| --- | --- |
-| 곡 없이 안무 이름만 공개하는 경우의 이름 | 기획에서 이런 경우가 있는지 확인한 뒤 |

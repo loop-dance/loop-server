@@ -1,5 +1,5 @@
 ---
-date: 2026-12-30
+date: 2027-01-02
 notion: https://app.notion.com/p/446f42243511819e9061edf5fc3d8070
 ---
 
@@ -41,7 +41,7 @@ notion: https://app.notion.com/p/446f42243511819e9061edf5fc3d8070
 
 ## 트레이드오프
 
-- 화면 처리가 자유로운 대신 `state` 확인을 웹이 맡는다. 웹에서 할 일은 [로그인](../standards/login.md)에 적어 둔다.
+- 화면 처리가 자유로운 대신 `state` 확인을 웹이 맡는다. 웹이 확인을 빠뜨리면, 공격자가 만든 링크를 누른 사용자가 공격자의 계정으로 로그인될 수 있다. 웹에서 할 일은 [API 명세](https://app.notion.com/p/API-445f42243511805885bcdd3c757d5d53)에 적는다.
 
 ## 다시 볼 때
 
