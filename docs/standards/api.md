@@ -36,7 +36,7 @@ notion: https://app.notion.com/p/445f4224351181f09ebee0d6906b2bb4
 | --- | --- | --- |
 | 형식 | `{ "status", "code", "message", "errors" }`로 준다. 웹은 `code`로 구분하고, 입력란별 오류는 `errors`의 `field`로 찾는다 | 문구를 바꿔도 웹의 분기 코드가 그대로다. [ADR](../adr/0006-wrapped-response.md) |
 | 상태 코드 | 요청 값만 봐도 틀렸거나 함께 보낸 ID끼리 맞지 않으면 400, 로그인이 필요하면 401, 운영자가 아니면 403, 없거나 다른 회원의 데이터면 404(요청 본문에 적은 ID가 없을 때도 같다), 값은 맞지만 지금 저장된 데이터 때문에 할 수 없으면 409, 외부 서비스가 실패하면 503이다 | 상태 코드만 보고 원인의 종류를 안다. [ADR](../adr/0048-status-and-code.md) |
-| 409의 `code` | 같은 데이터가 이미 있으면 `STUDIO_ALREADY_EXISTS`, 다른 데이터가 사용 중이면 `STUDIO_IN_USE`, 상태 때문이면 `LESSON_CANCELED`처럼 그 상태, 동시에 저장해 충돌하면 `CONFLICT`다 | 웹은 앞의 두 가지면 입력하던 값을 남겨 두고, 나머지면 화면을 다시 불러온다. [ADR](../adr/0048-status-and-code.md) |
+| 409의 `code` | 같은 데이터가 이미 있으면 `STUDIO_ALREADY_EXISTS`, 다른 데이터가 사용 중이면 `STUDIO_IN_USE`, 상태 때문이면 `LESSON_CANCELED`처럼 그 상태, 동시에 저장해 충돌하면 `CONFLICT`다 | 웹은 앞의 두 가지면 입력하던 값을 남겨 두고, 나머지면 화면을 다시 불러온다. 찜처럼 버튼 하나로 켜고 끄는 요청은 화면을 다시 불러오지 않고 버튼만 누르기 전으로 되돌린다. [ADR](../adr/0048-status-and-code.md) |
 | 새 `code`를 만들 때 | 웹이 보여 줄 문구나 할 일이 기존 `code`와 다를 때만 만들고 웹 담당자에게 알린다. 로그에서만 구분할 원인은 `new BusinessException(code, "kakao 400 KOE010", e)`처럼 두 번째 값으로 넘긴다 | 웹이 구분하지 않는 `code`가 늘지 않는다. [ADR](../adr/0048-status-and-code.md) |
 | 화면에 보여 줄 문구 | 기획이 정한 문구가 있으면 웹이 그 문구를 쓰고, 없으면 서버의 `message`를 보여 준다. `message`는 `휴강된 수업이에요.`처럼 그대로 보여 줘도 되는 문장으로 쓴다. 웹은 `errors`의 문구를 화면에 보여 주지 않는다 | 같은 오류도 화면마다 문구가 다를 수 있고, 서버는 어느 화면인지 모른다. [ADR](../adr/0048-status-and-code.md) |
 
