@@ -23,7 +23,7 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 | 수업(한 회차) | `lesson` | 같은 수업이라도 날짜와 시각이 다르면 따로 등록한다 |
 | 곡 | `song` | |
 | 댄서(강사) | `dancer` | 기획서의 '강사'와 '댄서'를 모두 `dancer`로 쓴다 |
-| 학원 | `studio` | 수업이 열리는 곳. 학원이 아닌 연습실도 `studio`로 쓴다 |
+| 학원, 장소 | `studio` | 수업이 열리는 곳. 기획서의 '장소 이름'처럼 학원이 아닌 연습실도 `studio`로 쓴다 |
 | 지역 | `region` | 구 하나. 시·도는 `sido`에 적는다 |
 | 장르 | `genre` | |
 | 쿠폰 | `coupon` | |
@@ -103,7 +103,7 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 | 기획 | 코드 | 뜻 |
 | --- | --- | --- |
 | 검색어 | `keyword` | |
-| 시간대 | `timeSlot` | 오전(`MORNING`), 오후(`AFTERNOON`), 저녁(`EVENING`) |
+| 시간대 | `timeFrom`, `timeTo` | 수업을 찾을 시각의 범위. 날짜 없이 `19:00`, `21:30`처럼 쓴다. 수업의 시작 시각, 끝나는 시각(`startsAt`, `endsAt`)과 다르다 |
 | 정렬 | `sort` | 빠른 일정순(`EARLIEST`), 낮은 가격순(`LOWEST_PRICE`) |
 | 표시 순서 | `displayOrder` | 운영자가 정한 순서. 장르와 지역에 쓴다 |
 | 신청 가능한 수업만 | `openOnly` | |
@@ -122,9 +122,3 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 | 카카오 회원번호 | `kakaoId` | |
 | 역할 | `role` | |
 | 약관 동의 시각 | `termsAgreedAt` | |
-
-## 아직 정하지 않은 것
-
-| 항목 | 정할 때 |
-| --- | --- |
-| 곡 없이 안무 이름만 공개하는 경우의 이름 | 기획에서 이런 경우가 있는지 확인한 뒤 |
