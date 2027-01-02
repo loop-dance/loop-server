@@ -85,6 +85,7 @@ notion: https://app.notion.com/p/446f4224351181b88312e483cfebbb60
 | --- | --- | --- |
 | 할인 방식 | `discountType` | 금액 할인(`AMOUNT`), 비율 할인(`PERCENT`) |
 | 할인 값 | `discountValue` | `AMOUNT`면 원, `PERCENT`면 % |
+| 쿠폰을 쓴 가격 | `discountedPrice` | 수강료(`price`)에서 쿠폰의 할인을 뺀 금액(원) |
 | 쓰는 방법 | `usageGuide` | |
 | 쿠폰 받기 주소 | `couponUrl` | |
 | 받을 수 있는 마지막 날 | `issueEndDate` | 쿠폰을 쓸 수 있는 마지막 날이 아니다 |
