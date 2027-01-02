@@ -71,7 +71,6 @@ public void createWish(Long memberId, Long lessonId) {
     Lesson lesson = lessonRepository.findByIdAndDeletedAtIsNull(lessonId)
             .orElseThrow(() -> new BusinessException(LessonErrorCode.LESSON_NOT_FOUND));
     switch (lesson.statusAt(LocalDateTime.now(clock))) {
-        case DELETED -> throw new BusinessException(LessonErrorCode.LESSON_NOT_FOUND);
         case ENDED -> throw new BusinessException(LessonErrorCode.LESSON_ENDED);
         case CANCELED -> throw new BusinessException(LessonErrorCode.LESSON_CANCELED);
         case CLOSED -> throw new BusinessException(LessonErrorCode.LESSON_CLOSED);
