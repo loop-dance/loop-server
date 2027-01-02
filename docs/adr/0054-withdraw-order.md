@@ -35,4 +35,4 @@ notion: https://app.notion.com/p/446f4224351181a4a5d6f83779b396d7
 ## 참고
 
 - [카카오 로그인 REST API: 연결 끊기](https://developers.kakao.com/docs/latest/ko/kakaologin/rest-api#unlink)
-- [수업만 삭제 표시를 남기고 나머지는 실제로 지운다](0028-delete.md)
+- [삭제한 뒤에도 보여 줄 데이터만 남기고 나머지는 지운다](0028-delete.md)

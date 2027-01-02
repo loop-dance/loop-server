@@ -1,5 +1,5 @@
 ---
-date: 2026-12-30
+date: 2027-01-02
 notion: https://app.notion.com/p/446f422435118176a9bddddeaba92bbc
 ---
 
@@ -15,7 +15,7 @@ notion: https://app.notion.com/p/446f422435118176a9bddddeaba92bbc
 
 springdoc으로 Controller와 DTO를 읽어 Swagger를 만든다. 필수 여부, `null` 가능 여부, enum 값, 오류 응답의 형식은 코드에서 자동으로 나오고, 직접 적는 것은 대부분 API 이름과 오류 코드다. DTO의 필드를 바꾸면 문서도 바뀌므로 문서만 옛날 내용으로 남지 않는다. 필드의 뜻을 `@Schema`로 한 번 더 적지는 않는다. 명세와 코드 두 곳에 적으면 한쪽만 고치게 된다.
 
-springdoc이 만든 그대로는 실제 응답과 다른 부분이 있어 `OpenApiConfig`에서 한 번에 고친다. `{ status, data }`로 감싼 형식, 응답 필드가 항상 온다는 표시, 모든 오류 코드를 모은 `ErrorCode` 타입을 여기서 넣는다. DTO를 만들 때는 이 세 가지를 신경 쓰지 않아도 된다.
+springdoc이 만든 그대로는 실제 응답과 다른 부분이 있어 `OpenApiConfig`에서 한 번에 고친다. `{ status, code, message, data }`로 감싼 형식, 응답 필드가 항상 온다는 표시, 모든 오류 코드를 모은 `ErrorCode` 타입을 여기서 넣는다. DTO를 만들 때는 이 세 가지를 신경 쓰지 않아도 된다. springdoc은 반환값이 없는 API를 본문이 없는 응답으로 적으므로, 이런 API에도 `data`가 `null`인 형식을 넣는다.
 
 API마다 나는 오류 코드는 `@Operation`의 `description`에 글로 적는다. 웹은 이미 `ErrorCode` 타입으로 모든 코드를 알고 있어, 어느 API에서 어떤 오류 코드가 나는지만 읽으면 된다.
 

@@ -1,13 +1,13 @@
 ---
-date: 2026-12-30
+date: 2027-01-02
 notion: https://app.notion.com/p/445f4224351181a59602c15e5ca977f8
 ---
 
-# 응답은 status와 data로 감싼다
+# 응답은 status, code, message, data로 감싼다
 
 ## 배경
 
-모든 API에서 공통으로 사용할 응답 형식을 정해야 했다. 나중에 바꾸면 서버와 웹의 모든 API 코드를 함께 수정해야 한다. [API 명세 규칙](https://app.notion.com/p/API-445f42243511805885bcdd3c757d5d53)은 공통 형식은 이 문서에서 정하라고 하고 있고, 예시에는 `{ status, data }`로 감싼 형식을 쓴다.
+모든 API에서 공통으로 사용할 응답 형식을 정해야 했다. 나중에 바꾸면 서버와 웹의 모든 API 코드를 함께 수정해야 한다. [API 명세 규칙](https://app.notion.com/p/API-445f42243511805885bcdd3c757d5d53)은 공통 형식을 이 문서에서 정하라고 한다. 처음에는 성공 응답을 `{ status, data }`로 정했지만, 팀이 쓰는 API 명세 템플릿과 이 템플릿으로 쓴 첫 명세에는 `code`와 `message`도 있어 형식을 다시 정했다.
 
 상태 코드를 `ResponseEntity`로 정할지, 공통 코드에 맡길지도 함께 정해야 했다.
 
@@ -15,20 +15,20 @@ notion: https://app.notion.com/p/445f4224351181a59602c15e5ca977f8
 
 ## 결정
 
-성공 응답은 `{ status, data }`로 감싸고, 오류 응답은 `{ status, code, message, errors }`로 반환한다. 둘 다 `status`로 시작하므로 본문만 봐도 결과를 알 수 있고, API 명세 규칙의 예시와도 일치한다. 상태 코드가 HTTP 응답과 본문 두 곳에 들어가지만, 공통 코드가 실제 HTTP 상태 코드를 읽어 본문에 넣으므로 두 값이 달라지지 않는다.
+성공 응답은 `{ status, code, message, data }`로 감싸고, 오류 응답은 `{ status, code, message, errors }`로 반환한다. 둘 다 `status`로 시작하므로 본문만 봐도 결과를 알 수 있다. 성공 `code`는 `SUCCESS`, `message`는 `요청이 성공하였습니다.`로 통일한다. 상태 코드가 HTTP 응답과 본문 두 곳에 들어가지만, 공통 코드가 실제 HTTP 상태 코드를 읽어 본문에 넣으므로 두 값이 달라지지 않는다.
 
 Controller는 `data`에 들어갈 record만 반환하고, 감싸는 일은 공통 코드(`DataResponseAdvice`)가 한다. 상태 코드가 200이 아니면 메서드에 `@ResponseStatus`를 붙인다. API마다 상태 코드가 하나로 정해져 있어 실행 중에 고를 일이 없으므로 `ResponseEntity`는 쓰지 않는다. 로그인처럼 쿠키나 헤더를 함께 보내는 API는 `HttpServletResponse`를 파라미터로 받아 쿠키나 헤더를 넣는다.
 
 수업 하나를 조회했을 때의 차이는 다음과 같다.
 
 ```text
-감싸기        200  { "status": 200, "data": { "id": 1, "price": 30000 } }
+감싸기        200  { "status": 200, "code": "SUCCESS", "message": "요청이 성공하였습니다.", "data": { "id": 1, "price": 30000 } }
 감싸지 않기   200  { "id": 1, "price": 30000 }
 ```
 
 오류 응답은 `GlobalExceptionHandler` 한 곳에서 만든다. 로그인 확인처럼 Controller보다 먼저 실행되는 필터에서 난 오류도 `HandlerExceptionResolver`로 넘겨 같은 곳에서 처리한다.
 
-204 응답은 HTTP 규격상 본문을 가질 수 없으므로 감싸지 않는다.
+수정·삭제·상태 변경도 200과 공통 성공 본문으로 응답하고, 돌려줄 데이터가 없으면 `data`는 `null`이다. 등록은 201을 유지한다. 204 응답은 HTTP 규격상 본문을 가질 수 없어 공통 형식을 담지 못하므로 사용하지 않는다.
 
 ## 후보 비교
 
@@ -36,7 +36,8 @@ Controller는 `data`에 들어갈 record만 반환하고, 감싸는 일은 공�
 
 | 후보 | 장점 | 단점 |
 | --- | --- | --- |
-| **`{ status, data }`로 감싸기** (선택) | 성공 응답이 모두 같은 형식이라 공통 값을 추가하기 쉽다 | 웹에서 항상 `data`를 한 번 더 꺼내야 한다. Swagger로 생성한 타입도 한 단계 깊어진다 |
+| **`{ status, code, message, data }`로 감싸기** (선택) | 성공 응답이 모두 같은 형식이라 공통 값을 추가하기 쉽다. API 명세 템플릿과 같다 | 웹에서 항상 `data`를 한 번 더 꺼내야 한다. Swagger로 생성한 타입도 한 단계 깊어진다. 성공 `code`와 `message`는 값이 항상 같아 웹이 쓸 일이 없다 |
+| `{ status, data }`로 감싸기 | 값이 항상 같은 필드를 보내지 않는다 | API 명세 템플릿과 달라 명세를 쓸 때마다 고쳐야 한다 |
 | 감싸지 않기 | 웹에서 응답을 바로 사용할 수 있다. 상태 코드가 HTTP 응답 한 곳에만 있다 | 본문만 봐서는 성공인지 오류인지 필드로 짐작해야 한다. 공통 값을 추가하려면 헤더를 사용해야 한다 |
 | 오류만 표준 형식(ProblemDetail)으로 반환 | 공식 표준(RFC 9457)이고 Spring이 기본으로 지원한다 | 사용하지 않는 `title`이 포함된다. 웹에 필요한 `code`와 `errors`는 직접 추가해야 한다 |
 | 항상 200으로 응답하고 본문의 `code`로만 구분 | 웹이 본문만 보면 된다 | 브라우저, CloudWatch(AWS의 모니터링 도구), UptimeRobot(서버가 살아 있는지 확인하는 도구)이 실패를 성공으로 센다 |

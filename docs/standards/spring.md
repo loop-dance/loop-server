@@ -1,27 +1,13 @@
 ---
-date: 2026-12-30
+date: 2027-01-02
 notion: https://app.notion.com/p/445f4224351181ae8b10ebc87991f91a
 ---
 
 # Spring 코드 작성
 
-기능을 개발할 때 코드를 어디에 두고 각 클래스가 무엇을 맡는지 정한다. 새 코드는 아래 견본과 같은 모양으로 작성하고, 견본과 이 문서에 없는 것은 Spring 공식 문서의 방식을 따른다.
+기능을 개발할 때 코드를 어디에 두고 각 클래스가 무엇을 맡는지 정한다. 새 코드는 이 문서의 예시와 `develop`에 이미 있는 비슷한 코드의 모양을 따르고, 둘 다 없으면 Spring 공식 문서의 방식을 따른다.
 
-## 견본
-
-만들려는 것과 비슷한 코드를 먼저 열어 보고 시작한다. ERD를 다시 정하는 동안 견본 코드를 `develop`에서 뺐으므로 [빼기 전 커밋 `37fbccb`](https://github.com/loop-dance/loop-server/tree/37fbccb6568545a11e6226336ebbdf126ea582d1)에서 연다. 다른 표준 문서가 가리키는 견본, 공통 코드, `ArchitectureTest` 같은 검사도 모두 그 커밋에 있다. 테이블과 컬럼은 옛 설계이므로 코드의 모양만 따른다.
-
-| 만들 것 | 견본 |
-| --- | --- |
-| 목록과 상세 조회 | `LessonController`, `LessonService`, `LessonQueryRepository` |
-| 운영자용 목록·등록·수정·삭제 | `AdminStudioController`, `AdminStudioService`, `StudioQueryRepository`, `Studio` |
-| 행을 지우지 않는 삭제(소프트 딜리트) | `AdminLessonService.deleteLesson`, `LessonRepository` |
-| 찜처럼 켜고 끄는 기능 | `WishController`, `WishService`, `WishRepository` |
-| 목록에 다른 도메인의 값 합치기 | `LessonSummaryService` |
-| 외부 API 호출 | `KakaoClient`, `KakaoClientTest` |
-| 외부 API를 호출하고 DB에도 저장하는 기능 | `MemberWithdrawalService`(호출), `MemberService`(저장) |
-| 알림처럼 요청이 끝난 뒤 할 일 | [외부 API와 후속 작업](external.md)의 예시 |
-| API 테스트와 단위 테스트 | `WishApiTest`, `LessonTest` |
+표준이 이름으로 부르는 공통 코드와 검사(`BaseTimeEntity`, `GlobalExceptionHandler`, `ArchitectureTest` 등)가 `develop`에 없으면, 처음 필요한 PR에서 표준대로 만든다.
 
 ## 결정
 
@@ -43,7 +29,7 @@ notion: https://app.notion.com/p/445f4224351181ae8b10ebc87991f91a
 | 요청과 응답 | record로 만든다. 요청 record는 그대로 Service에 넘기고, 응답 record는 Service 안에서 만든다. 엔티티를 응답하지 않는다 | 테이블을 바꿔도 API 응답이 바뀌지 않는다. [ADR](../adr/0021-record-dto.md) |
 | 값 하나의 검증 | 필수 여부, 길이, 범위는 요청 DTO의 어노테이션으로 검증한다. 길이는 SQL의 컬럼과 똑같이 적고(`text` 컬럼의 최대 길이는 DTO에서만 정한다), 숫자와 참·거짓은 `Integer`, `Boolean`으로 받는다 | 검증을 빠뜨린 잘못된 값은 DB까지 가서 500이 된다. `int`로 받으면 요청에 없는 값이 0으로 저장된다. [ADR](../adr/0024-validation.md) |
 | 다른 값과 비교하는 검증 | 엔티티의 값끼리 비교하면 엔티티에서(예: 종료 시각이 시작 시각보다 늦은지 보는 `Lesson.checkTime`), DB를 조회하거나 검색 조건끼리 비교해야 하면 Service에서 검증하고, 틀린 요청은 오류 코드로 거절한다 | 검증을 엔티티에 두면 등록과 수정에서 똑같이 검증된다. [ADR](../adr/0024-validation.md) |
-| 요청의 문자열 | JSON 본문의 문자열은 공통 코드가 앞뒤 공백을 지우고, 비어 있으면 `null`로 바꿔 DTO에 담는다. DTO나 Service에서 다시 다듬지 않는다. 쿼리로 받는 검색어는 요청 record의 생성자에서 `SearchText.normalize`로 바꾼다 | 비운 입력란이 어느 API에서나 `null`로 저장된다. [ADR](../adr/0059-request-text.md) |
+| 요청의 문자열 | JSON 본문의 문자열은 공통 코드가 앞뒤 공백을 지우고, 비어 있으면 `null`로 바꿔 DTO에 담는다. DTO나 Service에서 다시 다듬지 않는다. 쿼리로 받는 검색어는 요청 record의 생성자에서 띄어쓰기로 나눠 말마다 `SearchText.normalize`로 바꾼다 | 비운 입력란이 어느 API에서나 `null`로 저장된다. [ADR](../adr/0059-request-text.md) |
 | 업무 규칙 | 엔티티의 값만으로 판단할 수 있으면 엔티티의 메서드로 만든다. 예: `lesson.statusAt(now)` | 같은 조건문이 여러 Service에 생기지 않는다. [ADR](../adr/0017-entity-rules.md) |
 | 트랜잭션 | Service 클래스에 `@Transactional`을 한 번 붙인다. 메서드에는 붙이지 않고 `readOnly`도 쓰지 않는다. 외부 API를 호출하는 Service와 `Job`에는 클래스에도 붙이지 않고, 저장은 다른 Service에 맡긴다 | 클래스의 `@Transactional`을 빠뜨리면 엔티티를 고쳐도 오류 없이 저장되지 않는다. 외부 API를 호출하는 곳에 트랜잭션이 없으면 외부 응답을 기다리는 동안 DB 커넥션을 붙잡지 않는다. [ADR](../adr/0023-transaction.md) |
 | 예외 | `throw new BusinessException(LessonErrorCode.LESSON_NOT_FOUND)`처럼 던진다. 던진 예외를 응답으로 바꾸고 로그를 남기는 일은 `GlobalExceptionHandler`가 한다 | 오류마다 예외 클래스를 만들지 않는다. [ADR](../adr/0014-business-exception.md) |
@@ -67,9 +53,8 @@ notion: https://app.notion.com/p/445f4224351181ae8b10ebc87991f91a
 // domain/wish/controller/WishController.java
 @Operation(
         summary = "찜하기",
-        description = "이미 찜했으면 그대로 204. 없거나 삭제한 수업은 LESSON_NOT_FOUND, 마감된 수업은 LESSON_CLOSED, 휴강된 수업은 LESSON_CANCELED, 종료된 수업은 LESSON_ENDED")
+        description = "이미 찜했으면 그대로 200. 없거나 삭제한 수업은 LESSON_NOT_FOUND, 마감된 수업은 LESSON_CLOSED, 휴강된 수업은 LESSON_CANCELED, 종료된 수업은 LESSON_ENDED")
 @PutMapping("/lessons/{lessonId}/wish")
-@ResponseStatus(HttpStatus.NO_CONTENT)
 public void createWish(@AuthenticationPrincipal LoginMember member, @PathVariable Long lessonId) {
     wishService.createWish(member.memberId(), lessonId);
 }
